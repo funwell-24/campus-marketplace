@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - CampusMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        
+        .navbar { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 1rem 2rem; }
+        .nav-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+        .logo i { color: #6366f1; }
+        .logo .highlight { color: #6366f1; }
+        .nav-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .nav-link { color: #4b5563; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; }
+        .nav-link:hover { background: #f3f4f6; color: #6366f1; }
+        .btn-primary { background: linear-gradient(135deg, #6366f1, #4f46e5); color: white; border: none; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-block; }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(99,102,241,0.3); }
+        .btn-outline { background: transparent; border: 2px solid #6366f1; color: #6366f1; padding: 0.6rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-block; }
+        .btn-outline:hover { background: #6366f1; color: white; }
+        .dropdown { position: relative; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; }
+        .dropdown-menu { position: absolute; top: 100%; right: 0; background: white; box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-radius: 8px; min-width: 150px; display: none; z-index: 1000; }
+        .dropdown:hover .dropdown-menu { display: block; }
+        .dropdown-menu a { display: block; padding: 0.75rem 1rem; color: #4b5563; text-decoration: none; }
+        .dropdown-menu a:hover { background: #f3f4f6; }
+        
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 2rem; }
+        
+        .product-detail {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            padding: 2rem;
+        }
+        
+        .product-gallery {
+            background: #f9fafb;
+            border-radius: 16px;
+            padding: 1rem;
+        }
+        
+        .main-image {
+            width: 100%;
+            height: 400px;
+            object-fit: contain;
+            border-radius: 12px;
+            background: white;
+        }
+        
+        .thumbnail-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        
+        .thumbnail {
+            width: 100%;
+            height: 80px;
+            object-fit: cover;
+            border-radius: 8px;
+            cursor: pointer;
+            border: 2px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .thumbnail.active { border-color: #6366f1; }
+        .thumbnail:hover { border-color: #6366f1; }
+        
+        .product-info h1 { font-size: 1.8rem; margin-bottom: 1rem; color: #1f2937; }
+        .product-price { font-size: 2rem; font-weight: 800; color: #6366f1; margin-bottom: 1rem; }
+        
+        .product-description { margin: 1rem 0; padding: 1rem 0; border-top: 1px solid #e5e7eb; border-bottom: 1px solid #e5e7eb; }
+        .product-description h3 { margin-bottom: 0.5rem; color: #1f2937; }
+        .product-description p { color: #6b7280; line-height: 1.6; }
+        
+        .seller-card {
+            background: #f9fafb;
+            padding: 1rem;
+            border-radius: 12px;
+            margin: 1rem 0;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            cursor: pointer;
+        }
+        .seller-avatar { width: 60px; height: 60px; background: #6366f1; border-radius: 50%; display: flex; align-items: center; justify-content: center; color: white; font-size: 1.5rem; }
+        .seller-details { flex: 1; }
+        .seller-name { font-weight: 600; color: #1f2937; text-decoration: none; }
+        
+        .product-meta { display: flex; gap: 1rem; margin: 1rem 0; padding: 1rem 0; border-bottom: 1px solid #e5e7eb; flex-wrap: wrap; }
+        .product-meta-item { display: flex; align-items: center; gap: 0.5rem; color: #6b7280; }
+        .action-buttons { display: flex; gap: 1rem; margin-top: 1.5rem; flex-wrap: wrap; }
+        
+        .similar-products { margin-top: 3rem; }
+        .similar-products h2 { margin-bottom: 1rem; }
+        .similar-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 1rem; }
+        .similar-card { background: white; border-radius: 12px; padding: 1rem; cursor: pointer; transition: all 0.3s; text-align: center; border: 1px solid #e5e7eb; }
+        .similar-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .similar-card img { width: 100%; height: 150px; object-fit: cover; border-radius: 8px; margin-bottom: 0.5rem; }
+        .similar-title { font-weight: 600; margin-bottom: 0.25rem; }
+        .similar-price { color: #6366f1; font-weight: 700; }
+        
+        .loader { text-align: center; padding: 3rem; color: #6b7280; }
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; }
+        .toast { background: white; padding: 1rem 1.5rem; border-radius: 12px; margin-top: 0.5rem; box-shadow: 0 10px 25px rgba(0,0,0,0.2); display: flex; align-items: center; gap: 0.75rem; animation: slideIn 0.3s ease; border-left: 4px solid; }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        .toast.warning { border-left-color: #f59e0b; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        
+        @media (max-width: 768px) {
+            .product-detail { grid-template-columns: 1fr; }
+            .action-buttons { flex-direction: column; }
+        }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/'">
+                <i class="fas fa-store"></i>
+                <span>Campus<span class="highlight">Market</span></span>
+            </div>
+            <div class="nav-links">
+                <a href="/user/buy-products.html" class="nav-link"><i class="fas fa-shopping-cart"></i> Buy</a>
+                <a href="/user/sell-product.html" class="nav-link"><i class="fas fa-plus-circle"></i> Sell</a>
+                <a href="/user/my-listings.html" class="nav-link"><i class="fas fa-list"></i> My Listings</a>
+                <a href="/user/chat.html" class="nav-link"><i class="fas fa-comments"></i> Messages</a>
+                <a href="/user/wishlist.html" class="nav-link"><i class="fas fa-heart"></i> Wishlist</a>
+                <div class="dropdown">
+                    <i class="fas fa-user-circle"></i>
+                    <span id="userName">Account</span>
+                    <i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu">
+                        <a href="/user/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                        <a href="/user/my-reviews.html"><i class="fas fa-star"></i> My Reviews</a>
+                        <a href="/user/report-scam.html"><i class="fas fa-flag"></i> Report</a>
+                        <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div id="productDetail" class="product-detail">
+            <div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading product details...</div>
+        </div>
+    </div>
+
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        let currentUser = null;
+        
+        const urlParams = new URLSearchParams(window.location.search);
+        const productId = urlParams.get('id');
+        
+        if (!productId) {
+            window.location.href = '/user/buy-products.html';
+        }
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            if (token) {
+                try {
+                    const response = await fetch(`${API_BASE_URL}/users/profile`, {
+                        headers: { 'Authorization': `Bearer ${token}` }
+                    });
+                    if (response.ok) {
+                        currentUser = await response.json();
+                        document.getElementById('userName').textContent = currentUser.username;
+                    }
+                } catch (error) { console.error('Auth error:', error); }
+            }
+            loadProduct();
+        }
+        
+        async function loadProduct() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/products/${productId}`);
+                const product = await response.json();
+                
+                if (response.ok) {
+                    displayProduct(product);
+                } else {
+                    showToast('Product not found', 'error');
+                    setTimeout(() => window.location.href = '/user/buy-products.html', 2000);
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error loading product', 'error');
+            }
+        }
+        
+        function displayProduct(product) {
+            const price = `KSh ${parseFloat(product.price).toLocaleString()}`;
+            const condition = product.product_condition === 'new' ? 'New' : 
+                             product.product_condition === 'used' ? 'Used' : 'Refurbished';
+            
+            // Generate thumbnail images
+            const thumbnails = product.images && product.images.length > 0 ? 
+                product.images.map((img, index) => `
+                    <img src="${img.image_url}" class="thumbnail ${index === 0 ? 'active' : ''}" 
+                         onclick="changeMainImage('${img.image_url}', this)">
+                `).join('') : '<div style="grid-column: 1/-1; text-align: center;">No images available</div>';
+            
+            const mainImage = product.images && product.images.length > 0 ? 
+                product.images[0].image_url : 'https://via.placeholder.com/400';
+            
+            // Handle rating safely - convert to number
+            let rating = parseFloat(product.seller_rating) || 0;
+            let fullStars = Math.floor(rating);
+            let hasHalfStar = rating % 1 >= 0.5;
+            let emptyStars = 5 - Math.ceil(rating);
+            
+            let starsHtml = '';
+            for (let i = 0; i < fullStars; i++) starsHtml += '★';
+            if (hasHalfStar) starsHtml += '½';
+            for (let i = 0; i < emptyStars; i++) starsHtml += '☆';
+            
+            const html = `
+                <div class="product-gallery">
+                    <img src="${mainImage}" class="main-image" id="mainImage" alt="${product.title}">
+                    <div class="thumbnail-grid">
+                        ${thumbnails}
+                    </div>
+                </div>
+                <div class="product-info">
+                    <h1>${escapeHtml(product.title)}</h1>
+                    <div class="product-price">${price}</div>
+                    ${product.is_negotiable ? '<span style="background: #f3f4f6; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.8rem;">💰 Negotiable</span>' : ''}
+                    <div class="product-meta">
+                        <div class="product-meta-item"><i class="fas fa-tag"></i> ${condition}</div>
+                        <div class="product-meta-item"><i class="fas fa-eye"></i> ${product.views || 0} views</div>
+                        <div class="product-meta-item"><i class="fas fa-heart"></i> ${product.favorites || 0} saves</div>
+                    </div>
+                    <div class="product-description">
+                        <h3>Description</h3>
+                        <p>${escapeHtml(product.description)}</p>
+                    </div>
+                    <div class="seller-card" onclick="viewSellerProfile(${product.seller_id})">
+                        <div class="seller-avatar">
+                            <i class="fas fa-store"></i>
+                        </div>
+                        <div class="seller-details">
+                            <div class="seller-name">${escapeHtml(product.full_name)}</div>
+                            <div>⭐ ${rating.toFixed(1)} (${starsHtml})</div>
+                            <div><i class="fas fa-map-marker-alt"></i> ${escapeHtml(product.seller_university || product.university)}</div>
+                            ${product.seller_verified ? '<div><i class="fas fa-check-circle" style="color: #10b981;"></i> Verified Seller</div>' : ''}
+                        </div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="btn-primary" onclick="chatWithSeller(${product.seller_id}, ${product.id})">
+                            <i class="fas fa-comment"></i> Chat Seller
+                        </button>
+                        <button class="btn-outline" onclick="callSeller('${product.seller_phone || ''}')">
+                            <i class="fas fa-phone"></i> Call
+                        </button>
+                        <button class="btn-outline" onclick="saveToWishlist(${product.id})">
+                            <i class="fas fa-heart"></i> Save
+                        </button>
+                    </div>
+                </div>
+                <div class="similar-products" style="grid-column: 1/-1;">
+                    <h2>Similar Products</h2>
+                    <div class="similar-grid" id="similarProducts">
+                        ${product.similar_products && product.similar_products.length > 0 ? 
+                            product.similar_products.map(p => `
+                                <div class="similar-card" onclick="viewProduct(${p.id})">
+                                    <img src="${p.image || 'https://via.placeholder.com/200'}" alt="${p.title}">
+                                    <div class="similar-title">${escapeHtml(p.title)}</div>
+                                    <div class="similar-price">KSh ${parseFloat(p.price).toLocaleString()}</div>
+                                </div>
+                            `).join('') : '<div style="grid-column: 1/-1; text-align: center;">No similar products found</div>'
+                        }
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('productDetail').innerHTML = html;
+        }
+        
+        function changeMainImage(url, element) {
+            document.getElementById('mainImage').src = url;
+            document.querySelectorAll('.thumbnail').forEach(thumb => {
+                thumb.classList.remove('active');
+            });
+            element.classList.add('active');
+        }
+        
+        async function saveToWishlist(productId) {
+            if (!currentUser) {
+                showToast('Please login to save to wishlist', 'warning');
+                setTimeout(() => window.location.href = '/login.html', 1500);
+                return;
+            }
+            try {
+                const response = await fetch(`${API_BASE_URL}/products/${productId}/favorite`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+                });
+                const data = await response.json();
+                showToast(`Product ${data.action} from wishlist`, 'success');
+            } catch (error) {
+                showToast('Error saving to wishlist', 'error');
+            }
+        }
+        
+        function chatWithSeller(sellerId, productId) {
+            if (!currentUser) {
+                showToast('Please login to chat with seller', 'warning');
+                setTimeout(() => window.location.href = '/login.html', 1500);
+                return;
+            }
+            window.location.href = `/user/chat.html?user=${sellerId}&product=${productId}`;
+        }
+        
+        function callSeller(phone) {
+            if (phone) {
+                window.location.href = `tel:${phone}`;
+            } else {
+                showToast('Phone number not available', 'warning');
+            }
+        }
+        
+        function viewSellerProfile(sellerId) {
+            window.location.href = `/user/seller-profile.html?id=${sellerId}`;
+        }
+        
+        function viewProduct(productId) {
+            window.location.href = `/user/product-detail.html?id=${productId}`;
+        }
+        
+        function showToast(message, type) {
+            let container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : (type === 'warning' ? 'fa-exclamation-triangle' : 'fa-exclamation-circle');
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        document.getElementById('logoutBtn')?.addEventListener('click', () => {
+            localStorage.removeItem('access_token');
+            window.location.href = '/login.html';
+        });
+        
+        checkAuth();
+    </script>
+</body>
+</html>

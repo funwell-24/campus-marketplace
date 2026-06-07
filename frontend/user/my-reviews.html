@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Reviews - CampusMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .navbar { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 1rem 2rem; }
+        .nav-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+        .logo i { color: #6366f1; }
+        .logo .highlight { color: #6366f1; }
+        .nav-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .nav-link { color: #4b5563; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; }
+        .nav-link:hover, .nav-link.active { background: #6366f1; color: white; }
+        .dropdown { position: relative; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; }
+        .dropdown-menu { position: absolute; top: 100%; right: 0; background: white; box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-radius: 8px; min-width: 150px; display: none; z-index: 1000; }
+        .dropdown:hover .dropdown-menu { display: block; }
+        .dropdown-menu a { display: block; padding: 0.75rem 1rem; color: #4b5563; text-decoration: none; }
+        .dropdown-menu a:hover { background: #f3f4f6; }
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 2rem; }
+        .page-header { margin-bottom: 2rem; }
+        .page-header h1 { font-size: 1.8rem; color: #1f2937; }
+        .page-header p { color: #6b7280; margin-top: 0.25rem; }
+        .reviews-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; }
+        .review-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); transition: all 0.3s; }
+        .review-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .review-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; flex-wrap: wrap; gap: 0.5rem; }
+        .review-product { font-weight: 600; color: #6366f1; font-size: 1.1rem; }
+        .review-date { font-size: 0.8rem; color: #9ca3af; }
+        .stars { color: #f59e0b; margin-bottom: 0.5rem; font-size: 1.1rem; }
+        .review-seller { font-size: 0.9rem; color: #6b7280; margin-bottom: 0.5rem; }
+        .review-comment { color: #374151; line-height: 1.5; margin-top: 0.5rem; }
+        .empty-state { text-align: center; padding: 3rem; background: white; border-radius: 12px; }
+        .empty-state i { font-size: 3rem; color: #d1d5db; margin-bottom: 1rem; }
+        .loader { text-align: center; padding: 2rem; color: #6b7280; }
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; }
+        .toast { background: white; padding: 1rem 1.5rem; border-radius: 12px; margin-top: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.75rem; border-left: 4px solid; animation: slideIn 0.3s ease; }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        @media (max-width: 768px) { .reviews-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/'"><i class="fas fa-store"></i><span>Campus<span class="highlight">Market</span></span></div>
+            <div class="nav-links">
+                <a href="/user/buy-products.html" class="nav-link"><i class="fas fa-shopping-cart"></i> Buy</a>
+                <a href="/user/sell-product.html" class="nav-link"><i class="fas fa-plus-circle"></i> Sell</a>
+                <a href="/user/my-listings.html" class="nav-link"><i class="fas fa-list"></i> My Listings</a>
+                <a href="/user/chat.html" class="nav-link"><i class="fas fa-comments"></i> Messages</a>
+                <a href="/user/wishlist.html" class="nav-link"><i class="fas fa-heart"></i> Wishlist</a>
+                <div class="dropdown"><i class="fas fa-user-circle"></i><span id="userName">Account</span><i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu"><a href="/user/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a><a href="/user/my-reviews.html" class="active"><i class="fas fa-star"></i> My Reviews</a><a href="/user/report-scam.html"><i class="fas fa-flag"></i> Report</a><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-star"></i> My Reviews</h1>
+            <p>Reviews you've written for sellers</p>
+        </div>
+        <div class="reviews-grid" id="reviewsGrid">
+            <div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading your reviews...</div>
+        </div>
+    </div>
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        let currentUser = null;
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            if (!token) { 
+                window.location.href = '/login.html'; 
+                return; 
+            }
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    currentUser = await response.json();
+                    document.getElementById('userName').textContent = currentUser.username;
+                    loadReviews();
+                } else {
+                    localStorage.removeItem('access_token');
+                    window.location.href = '/login.html';
+                }
+            } catch (error) { 
+                console.error('Auth error:', error);
+                window.location.href = '/login.html'; 
+            }
+        }
+        
+        async function loadReviews() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/my-reviews`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+                });
+                
+                if (response.ok) {
+                    const reviews = await response.json();
+                    displayReviews(reviews);
+                } else if (response.status === 404) {
+                    document.getElementById('reviewsGrid').innerHTML = '<div class="empty-state"><i class="fas fa-comment-dots"></i><p>No reviews found. Start reviewing products you\'ve purchased!</p></div>';
+                } else {
+                    console.error('Failed to load reviews:', response.status);
+                    document.getElementById('reviewsGrid').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Failed to load reviews. Please try again.</p></div>';
+                }
+            } catch (error) {
+                console.error('Error loading reviews:', error);
+                document.getElementById('reviewsGrid').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading reviews. Make sure the server is running.</p></div>';
+            }
+        }
+        
+        function displayReviews(reviews) {
+            const grid = document.getElementById('reviewsGrid');
+            
+            if (!reviews || reviews.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <i class="fas fa-star"></i>
+                        <h3>No reviews yet</h3>
+                        <p>You haven't written any reviews yet. After purchasing a product, come back to leave a review!</p>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = reviews.map(review => {
+                // Generate stars
+                let starsHtml = '';
+                for (let i = 1; i <= 5; i++) {
+                    if (i <= review.rating) {
+                        starsHtml += '<i class="fas fa-star"></i>';
+                    } else {
+                        starsHtml += '<i class="far fa-star"></i>';
+                    }
+                }
+                
+                return `
+                    <div class="review-card">
+                        <div class="review-header">
+                            <div class="review-product">${escapeHtml(review.product_title)}</div>
+                            <div class="review-date">${new Date(review.created_at).toLocaleDateString()}</div>
+                        </div>
+                        <div class="stars">${starsHtml}</div>
+                        <div class="review-seller">
+                            <i class="fas fa-store"></i> Seller: ${escapeHtml(review.seller_name)}
+                        </div>
+                        <div class="review-comment">${escapeHtml(review.comment || 'No comment provided.')}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('access_token');
+            window.location.href = '/login.html';
+        });
+        
+        checkAuth();
+    </script>
+</body>
+</html>

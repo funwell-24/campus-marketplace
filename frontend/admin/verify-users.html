@@ -1,0 +1,306 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Users - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .navbar { background: #1f2937; color: white; padding: 1rem 2rem; }
+        .nav-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: white; }
+        .logo i { color: #6366f1; }
+        .admin-badge { background: #ef4444; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.7rem; margin-left: 0.5rem; }
+        .back-link { color: #6366f1; text-decoration: none; }
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 2rem; }
+        .page-header { margin-bottom: 2rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1rem; border-radius: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .stat-card .number { font-size: 1.5rem; font-weight: 800; color: #6366f1; }
+        .verification-card { background: white; border-radius: 12px; margin-bottom: 1.5rem; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); animation: fadeIn 0.3s ease; }
+        .verification-header { padding: 1rem 1.5rem; background: #f9fafb; border-bottom: 1px solid #e5e7eb; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .verification-body { padding: 1.5rem; display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; }
+        .document-card { text-align: center; }
+        .document-card img { max-width: 100%; max-height: 250px; border-radius: 8px; margin-top: 0.5rem; cursor: pointer; border: 1px solid #e5e7eb; background: #f3f4f6; }
+        .no-image { background: #f3f4f6; padding: 3rem; text-align: center; border-radius: 8px; color: #6b7280; }
+        .user-info { padding: 1rem 1.5rem; background: #f9fafb; border-top: 1px solid #e5e7eb; display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.5rem; }
+        .btn-approve { background: #10b981; color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 8px; cursor: pointer; margin-right: 0.5rem; font-weight: 600; transition: all 0.2s; }
+        .btn-approve:hover { background: #059669; transform: translateY(-1px); }
+        .btn-reject { background: #ef4444; color: white; border: none; padding: 0.5rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600; transition: all 0.2s; }
+        .btn-reject:hover { background: #dc2626; transform: translateY(-1px); }
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.9); }
+        .modal-content { margin: 5% auto; max-width: 90%; max-height: 90%; text-align: center; }
+        .modal-content img { max-width: 100%; max-height: 80vh; }
+        .close { position: absolute; right: 2rem; top: 1rem; color: white; font-size: 2rem; cursor: pointer; }
+        .loader { text-align: center; padding: 2rem; color: #6b7280; }
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; }
+        .toast { background: white; padding: 1rem 1.5rem; border-radius: 12px; margin-top: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.75rem; border-left: 4px solid; animation: slideIn 0.3s ease; z-index: 2001; }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        .toast.warning { border-left-color: #f59e0b; }
+        button:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        @media (max-width: 768px) { .verification-body { grid-template-columns: 1fr; } .nav-container { flex-direction: column; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/'">
+                <i class="fas fa-store"></i><span>Campus<span class="highlight">Market</span></span><span class="admin-badge">Admin</span>
+            </div>
+            <div><a href="/admin/dashboard.html" class="back-link">← Back to Dashboard</a></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-id-card"></i> Verify Users</h1>
+            <p>Review and verify student accounts with uploaded IDs</p>
+        </div>
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="number">-</div><div>Loading...</div></div>
+        </div>
+        <div id="requestsList"><div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading verification requests...</div></div>
+    </div>
+
+    <div id="imageModal" class="modal">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <div class="modal-content"><img id="modalImage" src=""></div>
+    </div>
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        
+        async function loadVerificationRequests() {
+            try {
+                const token = localStorage.getItem('access_token');
+                if (!token) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/admin/verification-requests`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.status === 403) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                const data = await response.json();
+                updateStats(data.stats);
+                displayRequests(data.requests);
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('requestsList').innerHTML = '<div class="loader" style="color: red;">❌ Error loading requests. Please refresh the page.</div>';
+                showToast('Error loading verification requests', 'error');
+            }
+        }
+        
+        function updateStats(stats) {
+            if (!stats) {
+                document.getElementById('statsGrid').innerHTML = `
+                    <div class="stat-card"><div class="number">0</div><div>Pending</div></div>
+                    <div class="stat-card"><div class="number">0</div><div>Approved</div></div>
+                    <div class="stat-card"><div class="number">0</div><div>Rejected</div></div>
+                    <div class="stat-card"><div class="number">0</div><div>Total</div></div>
+                `;
+                return;
+            }
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card"><div class="number">${stats.pending || 0}</div><div>Pending</div></div>
+                <div class="stat-card"><div class="number">${stats.approved || 0}</div><div>Approved</div></div>
+                <div class="stat-card"><div class="number">${stats.rejected || 0}</div><div>Rejected</div></div>
+                <div class="stat-card"><div class="number">${stats.total || 0}</div><div>Total</div></div>
+            `;
+        }
+        
+        function displayRequests(requests) {
+            const container = document.getElementById('requestsList');
+            if (!requests || requests.length === 0) {
+                container.innerHTML = '<div style="background: white; padding: 2rem; text-align: center; border-radius: 12px;">✅ No pending verification requests</div>';
+                return;
+            }
+            
+            container.innerHTML = requests.map((req, index) => `
+                <div class="verification-card" style="animation-delay: ${index * 0.05}s">
+                    <div class="verification-header">
+                        <div>
+                            <strong>${escapeHtml(req.full_name)}</strong> (@${escapeHtml(req.username)})
+                            <br><span style="font-size: 0.8rem; color: #6b7280;">
+                                <i class="fas fa-calendar"></i> Submitted: ${new Date(req.submitted_at).toLocaleString()}
+                            </span>
+                        </div>
+                        <div>
+                            <button class="btn-approve" onclick="verifyUser(${req.user_id}, 'approve', this)">
+                                <i class="fas fa-check"></i> Approve
+                            </button>
+                            <button class="btn-reject" onclick="verifyUser(${req.user_id}, 'reject', this)">
+                                <i class="fas fa-times"></i> Reject
+                            </button>
+                        </div>
+                    </div>
+                    <div class="verification-body">
+                        <div class="document-card">
+                            <strong><i class="fas fa-id-card"></i> Student ID</strong>
+                            <div onclick="viewImage('${req.student_id_image}')">
+                                ${getImageHtml(req.student_id_image)}
+                            </div>
+                        </div>
+                        <div class="document-card">
+                            <strong><i class="fas fa-school"></i> School ID</strong>
+                            <div onclick="viewImage('${req.school_id_image}')">
+                                ${getImageHtml(req.school_id_image)}
+                            </div>
+                        </div>
+                    </div>
+                    <div class="user-info">
+                        <div><i class="fas fa-envelope"></i> ${req.email}</div>
+                        <div><i class="fas fa-phone"></i> ${req.phone}</div>
+                        <div><i class="fas fa-university"></i> ${req.university}</div>
+                        <div><i class="fas fa-map-marker-alt"></i> ${req.campus}</div>
+                        <div><i class="fas fa-id-card"></i> Student ID: ${req.student_id}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        function getImageHtml(imagePath) {
+            if (!imagePath) {
+                return '<div class="no-image"><i class="fas fa-image"></i><br>No image uploaded</div>';
+            }
+            // Check if it's a local file path
+            if (imagePath.startsWith('uploads/') || imagePath.includes('/uploads/')) {
+                const fullUrl = `${API_BASE_URL.replace('/api', '')}/${imagePath}`;
+                return `<img src="${fullUrl}" alt="Document" onerror="this.parentElement.innerHTML='<div class=\'no-image\'><i class=\'fas fa-exclamation-triangle\'></i><br>Image not found</div>'">`;
+            }
+            return `<img src="${imagePath}" alt="Document" onerror="this.parentElement.innerHTML='<div class=\'no-image\'><i class=\'fas fa-exclamation-triangle\'></i><br>Image not found</div>'">`;
+        }
+        
+        async function verifyUser(userId, action, button) {
+            let reason = null;
+            if (action === 'reject') {
+                reason = prompt('Please provide a reason for rejection:');
+                if (!reason) return;
+            }
+            
+            const originalText = button.innerHTML;
+            button.disabled = true;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+            
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/admin/verify-user/${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ action, reason })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showToast(`✅ User ${action}d successfully!`, 'success');
+                    // Remove the card with animation
+                    const card = button.closest('.verification-card');
+                    card.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => {
+                        loadVerificationRequests(); // Refresh the list
+                    }, 300);
+                } else {
+                    showToast(data.error || 'Failed to verify user', 'error');
+                    button.disabled = false;
+                    button.innerHTML = originalText;
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Network error. Please try again.', 'error');
+                button.disabled = false;
+                button.innerHTML = originalText;
+            }
+        }
+        
+        function viewImage(url) {
+            let imageUrl = url;
+            if (url && (url.startsWith('uploads/') || url.includes('/uploads/'))) {
+                imageUrl = `${API_BASE_URL.replace('/api', '')}/${url}`;
+            }
+            document.getElementById('modalImage').src = imageUrl;
+            document.getElementById('imageModal').style.display = 'block';
+        }
+        
+        function closeModal() {
+            document.getElementById('imageModal').style.display = 'none';
+        }
+        
+        function showToast(message, type) {
+            let container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Check if user is admin before loading
+        async function checkAdmin() {
+            const token = localStorage.getItem('access_token');
+            if (!token) {
+                window.location.href = '/login.html';
+                return;
+            }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    const user = await response.json();
+                    if (!user.is_admin) {
+                        window.location.href = '/user/dashboard.html';
+                        return;
+                    }
+                    loadVerificationRequests();
+                } else {
+                    localStorage.removeItem('access_token');
+                    window.location.href = '/login.html';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                window.location.href = '/login.html';
+            }
+        }
+        
+        checkAdmin();
+        
+        // Close modal when clicking outside
+        window.onclick = function(event) {
+            if (event.target === document.getElementById('imageModal')) {
+                closeModal();
+            }
+        }
+    </script>
+</body>
+</html>

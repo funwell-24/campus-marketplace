@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard - CampusMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .navbar { background: #1f2937; color: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .nav-container { max-width: 1280px; margin: 0 auto; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: white; }
+        .logo i { color: #6366f1; }
+        .logo .highlight { color: #6366f1; }
+        .admin-badge { background: #ef4444; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.7rem; margin-left: 0.5rem; }
+        .nav-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .nav-link { color: #e5e7eb; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; }
+        .nav-link:hover { background: #374151; color: white; }
+        .dropdown { position: relative; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; color: #e5e7eb; }
+        .dropdown-menu { position: absolute; top: 100%; right: 0; background: white; box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-radius: 8px; min-width: 200px; display: none; z-index: 1000; }
+        .dropdown:hover .dropdown-menu { display: block; }
+        .dropdown-menu a { display: block; padding: 0.75rem 1rem; color: #4b5563; text-decoration: none; }
+        .dropdown-menu a:hover { background: #f3f4f6; }
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 2rem; }
+        .welcome-card { background: linear-gradient(135deg, #1f2937, #111827); color: white; padding: 2rem; border-radius: 16px; margin-bottom: 2rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1.5rem; border-radius: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .stat-card .number { font-size: 2rem; font-weight: 800; color: #6366f1; }
+        .admin-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1.5rem; margin-bottom: 2rem; }
+        .admin-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; }
+        .admin-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .admin-card i { font-size: 2.5rem; color: #6366f1; margin-bottom: 1rem; }
+        .admin-card h3 { margin-bottom: 0.5rem; color: #1f2937; }
+        .admin-card p { color: #6b7280; font-size: 0.9rem; }
+        .pending-badge { background: #ef4444; color: white; padding: 0.2rem 0.5rem; border-radius: 20px; font-size: 0.7rem; margin-left: 0.5rem; }
+        @media (max-width: 768px) { .nav-container { flex-direction: column; } .admin-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/index.html'">
+                <i class="fas fa-store"></i>
+                <span>Campus<span class="highlight">Market</span></span>
+                <span class="admin-badge">Admin Panel</span>
+            </div>
+            <div class="nav-links">
+                <div class="dropdown">
+                    <i class="fas fa-user-shield"></i>
+                    <span id="adminName">Admin</span>
+                    <i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu">
+                        <a href="/admin/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a>
+                        <a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="welcome-card">
+            <h1><i class="fas fa-user-shield"></i> Admin Dashboard</h1>
+            <p>Manage users, verify sellers, approve products, and monitor platform analytics</p>
+        </div>
+
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="number" id="totalUsers">0</div><div>Total Users</div></div>
+            <div class="stat-card"><div class="number" id="pendingUsers">0</div><div>Pending Verification</div></div>
+            <div class="stat-card"><div class="number" id="totalProducts">0</div><div>Total Products</div></div>
+            <div class="stat-card"><div class="number" id="pendingProducts">0</div><div>Pending Approval</div></div>
+            <div class="stat-card"><div class="number" id="totalOrders">0</div><div>Total Orders</div></div>
+            <div class="stat-card"><div class="number" id="totalRevenue">KSh 0</div><div>Revenue</div></div>
+        </div>
+
+        <h2 style="margin-bottom: 1rem;">Admin Actions</h2>
+        <div class="admin-grid">
+            <div class="admin-card" onclick="location.href='/admin/verify-users.html'">
+                <i class="fas fa-id-card"></i>
+                <h3>Verify Users <span id="pendingCount" class="pending-badge">0</span></h3>
+                <p>Review and verify student accounts with uploaded IDs</p>
+            </div>
+            <div class="admin-card" onclick="location.href='/admin/manage-products.html'">
+                <i class="fas fa-box"></i>
+                <h3>Manage Products <span id="pendingProductsCount" class="pending-badge">0</span></h3>
+                <p>Approve, reject, or remove product listings</p>
+            </div>
+            <div class="admin-card" onclick="location.href='/admin/manage-users.html'">
+                <i class="fas fa-users"></i>
+                <h3>Manage Users</h3>
+                <p>View, ban, or manage user accounts</p>
+            </div>
+            <div class="admin-card" onclick="location.href='/admin/manage-orders.html'">
+                <i class="fas fa-shopping-cart"></i>
+                <h3>Manage Orders</h3>
+                <p>Track and manage all platform orders</p>
+            </div>
+            <div class="admin-card" onclick="location.href='/admin/manage-categories.html'">
+                <i class="fas fa-tags"></i>
+                <h3>Manage Categories</h3>
+                <p>Add, edit, or remove product categories</p>
+            </div>
+            <div class="admin-card" onclick="location.href='/admin/analytics.html'">
+                <i class="fas fa-chart-line"></i>
+                <h3>View Analytics</h3>
+                <p>Platform statistics and insights</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        
+        async function checkAdminAuth() {
+            const token = localStorage.getItem('access_token');
+            if (!token) { window.location.href = '/login.html'; return; }
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    const user = await response.json();
+                    if (!user.is_admin) { window.location.href = '/user/dashboard.html'; return; }
+                    document.getElementById('adminName').textContent = user.full_name;
+                    loadAdminStats();
+                } else { localStorage.removeItem('access_token'); window.location.href = '/login.html'; }
+            } catch (error) { window.location.href = '/login.html'; }
+        }
+        
+        async function loadAdminStats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/dashboard/stats`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+                });
+                if (response.ok) {
+                    const stats = await response.json();
+                    document.getElementById('totalUsers').textContent = stats.users.total;
+                    document.getElementById('pendingUsers').textContent = stats.users.pending_verification;
+                    document.getElementById('totalProducts').textContent = stats.products.total;
+                    document.getElementById('pendingProducts').textContent = stats.products.pending;
+                    document.getElementById('totalOrders').textContent = stats.orders.total;
+                    document.getElementById('totalRevenue').textContent = `KSh ${stats.orders.revenue.toLocaleString()}`;
+                    document.getElementById('pendingCount').textContent = stats.users.pending_verification;
+                    document.getElementById('pendingProductsCount').textContent = stats.products.pending;
+                }
+            } catch (error) { console.error('Error:', error); }
+        }
+        
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('access_token');
+            window.location.href = '/login.html';
+        });
+        
+        checkAdminAuth();
+    </script>
+</body>
+</html>

@@ -1,0 +1,225 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Orders - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .navbar { background: #1f2937; color: white; padding: 1rem 2rem; }
+        .nav-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: white; }
+        .logo i { color: #6366f1; }
+        .admin-badge { background: #ef4444; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.7rem; margin-left: 0.5rem; }
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 2rem; }
+        .page-header { margin-bottom: 2rem; }
+        .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem; }
+        .stat-card { background: white; padding: 1rem; border-radius: 12px; text-align: center; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .stat-card .number { font-size: 1.5rem; font-weight: 800; color: #6366f1; }
+        .orders-table { background: white; border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f9fafb; font-weight: 600; }
+        .status-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .status-pending { background: #fed7aa; color: #92400e; }
+        .status-paid { background: #dbeafe; color: #1e40af; }
+        .status-shipped { background: #c7d2fe; color: #3730a3; }
+        .status-delivered { background: #d1fae5; color: #065f46; }
+        .status-cancelled { background: #fee2e2; color: #991b1b; }
+        .status-select { padding: 0.4rem; border: 1px solid #e5e7eb; border-radius: 6px; background: white; cursor: pointer; }
+        .loader { text-align: center; padding: 2rem; color: #6b7280; }
+        .empty-state { text-align: center; padding: 3rem; color: #9ca3af; }
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; }
+        .toast { background: white; padding: 1rem 1.5rem; border-radius: 12px; margin-top: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.75rem; border-left: 4px solid; animation: slideIn 0.3s ease; }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        @media (max-width: 768px) { .orders-table { overflow-x: scroll; } th, td { white-space: nowrap; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/index.html'">
+                <i class="fas fa-store"></i><span>Campus<span class="highlight">Market</span></span><span class="admin-badge">Admin</span>
+            </div>
+            <div><a href="/admin/dashboard.html" style="color: #6366f1;">← Back to Dashboard</a></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-shopping-cart"></i> Manage Orders</h1>
+            <p>Track and manage all platform orders</p>
+        </div>
+        
+        <div class="stats-grid" id="statsGrid">
+            <div class="stat-card"><div class="number">-</div><div>Total Orders</div></div>
+            <div class="stat-card"><div class="number">-</div><div>Pending</div></div>
+            <div class="stat-card"><div class="number">-</div><div>Shipped</div></div>
+            <div class="stat-card"><div class="number">-</div><div>Delivered</div></div>
+            <div class="stat-card"><div class="number">-</div><div>Revenue</div></div>
+        </div>
+        
+        <div class="orders-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Order ID</th>
+                        <th>Product</th>
+                        <th>Buyer</th>
+                        <th>Seller</th>
+                        <th>Amount</th>
+                        <th>Status</th>
+                        <th>Date</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="ordersList">
+                    <tr><td colspan="8" style="text-align: center;"><div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading orders...</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        
+        async function loadOrders() {
+            try {
+                const token = localStorage.getItem('access_token');
+                if (!token) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/admin/orders`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.status === 403) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    updateStats(data.stats);
+                    displayOrders(data.orders);
+                } else {
+                    document.getElementById('ordersList').innerHTML = '<tr><td colspan="8" style="text-align: center;">Failed to load orders</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('ordersList').innerHTML = '<tr><td colspan="8" style="text-align: center;">Error loading orders. Make sure the server is running.</td></tr>';
+            }
+        }
+        
+        function updateStats(stats) {
+            if (!stats) return;
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card"><div class="number">${stats.total || 0}</div><div>Total Orders</div></div>
+                <div class="stat-card"><div class="number">${stats.pending || 0}</div><div>Pending</div></div>
+                <div class="stat-card"><div class="number">${stats.shipped || 0}</div><div>Shipped</div></div>
+                <div class="stat-card"><div class="number">${stats.delivered || 0}</div><div>Delivered</div></div>
+                <div class="stat-card"><div class="number">KSh ${(stats.revenue || 0).toLocaleString()}</div><div>Revenue</div></div>
+            `;
+        }
+        
+        function displayOrders(orders) {
+            const tbody = document.getElementById('ordersList');
+            
+            if (!orders || orders.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="8" style="text-align: center;">No orders found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = orders.map(order => {
+                let statusClass = `status-${order.order_status}`;
+                
+                return `
+                    <tr>
+                        <td>#${order.id}</td>
+                        <td>
+                            <strong>${escapeHtml(order.product_title)}</strong><br>
+                            <small>ID: ${order.product_id}</small>
+                        </td>
+                        <td>
+                            ${escapeHtml(order.buyer_name)}<br>
+                            <small>${escapeHtml(order.buyer_email || '')}</small>
+                        </td>
+                        <td>
+                            ${escapeHtml(order.seller_name)}<br>
+                            <small>${escapeHtml(order.seller_email || '')}</small>
+                        </td>
+                        <td><strong>KSh ${parseFloat(order.amount).toLocaleString()}</strong></td>
+                        <td><span class="status-badge ${statusClass}">${order.order_status}</span></td>
+                        <td>${new Date(order.created_at).toLocaleDateString()}</td>
+                        <td>
+                            <select class="status-select" onchange="updateOrderStatus(${order.id}, this.value)">
+                                <option value="pending" ${order.order_status === 'pending' ? 'selected' : ''}>Pending</option>
+                                <option value="paid" ${order.order_status === 'paid' ? 'selected' : ''}>Paid</option>
+                                <option value="shipped" ${order.order_status === 'shipped' ? 'selected' : ''}>Shipped</option>
+                                <option value="delivered" ${order.order_status === 'delivered' ? 'selected' : ''}>Delivered</option>
+                                <option value="cancelled" ${order.order_status === 'cancelled' ? 'selected' : ''}>Cancelled</option>
+                            </select>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        async function updateOrderStatus(orderId, status) {
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/admin/orders/${orderId}/status`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ status })
+                });
+                
+                if (response.ok) {
+                    showToast(`Order ${orderId} status updated to ${status}`, 'success');
+                    loadOrders(); // Refresh the list
+                } else {
+                    showToast('Failed to update order status', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error updating order status', 'error');
+            }
+        }
+        
+        function showToast(message, type) {
+            let container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Load orders on page load
+        loadOrders();
+    </script>
+</body>
+</html>

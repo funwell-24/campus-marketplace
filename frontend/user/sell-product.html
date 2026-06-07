@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sell Product - CampusMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .navbar { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 1rem 2rem; }
+        .nav-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+        .logo i { color: #6366f1; }
+        .logo .highlight { color: #6366f1; }
+        .nav-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .nav-link { color: #4b5563; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; }
+        .nav-link:hover, .nav-link.active { background: #6366f1; color: white; }
+        .dropdown { position: relative; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; }
+        .dropdown-menu { position: absolute; top: 100%; right: 0; background: white; box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-radius: 8px; min-width: 150px; display: none; z-index: 1000; }
+        .dropdown:hover .dropdown-menu { display: block; }
+        .dropdown-menu a { display: block; padding: 0.75rem 1rem; color: #4b5563; text-decoration: none; }
+        .dropdown-menu a:hover { background: #f3f4f6; }
+        .container { max-width: 800px; margin: 2rem auto; padding: 0 2rem; }
+        .form-card { background: white; border-radius: 16px; padding: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .form-header { text-align: center; margin-bottom: 2rem; }
+        .form-header h1 { font-size: 1.8rem; color: #1f2937; margin-bottom: 0.5rem; }
+        .form-group { margin-bottom: 1.5rem; }
+        .form-group label { display: block; margin-bottom: 0.5rem; color: #374151; font-weight: 500; }
+        .form-group label i { color: #6366f1; margin-right: 0.5rem; }
+        .form-group input, .form-group select, .form-group textarea { width: 100%; padding: 0.75rem; border: 2px solid #e5e7eb; border-radius: 12px; font-size: 0.95rem; font-family: inherit; }
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus { outline: none; border-color: #6366f1; }
+        .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1rem; }
+        .checkbox-label { display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+        
+        .image-upload-area {
+            border: 2px dashed #e5e7eb;
+            border-radius: 12px;
+            padding: 1.5rem;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f9fafb;
+        }
+        .image-upload-area:hover { border-color: #6366f1; background: #f3f4f6; }
+        .image-upload-area i { font-size: 2.5rem; color: #6366f1; margin-bottom: 0.5rem; }
+        .image-upload-area p { color: #6b7280; font-size: 0.9rem; }
+        .image-preview-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+        .image-preview {
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            border: 2px solid #e5e7eb;
+            background: white;
+        }
+        .image-preview img { width: 100%; height: 100px; object-fit: cover; }
+        .remove-image {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: #ef4444;
+            color: white;
+            border: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+        }
+        .btn-primary {
+            width: 100%;
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border: none;
+            padding: 0.875rem;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 20px rgba(99,102,241,0.3); }
+        .btn-primary:disabled { opacity: 0.7; cursor: not-allowed; }
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; }
+        .toast {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            border-left: 4px solid;
+            animation: slideIn 0.3s ease;
+        }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        .toast.warning { border-left-color: #f59e0b; }
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        @media (max-width: 768px) { .form-row { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/'"><i class="fas fa-store"></i><span>Campus<span class="highlight">Market</span></span></div>
+            <div class="nav-links">
+                <a href="/user/buy-products.html" class="nav-link"><i class="fas fa-shopping-cart"></i> Buy</a>
+                <a href="/user/sell-product.html" class="nav-link active"><i class="fas fa-plus-circle"></i> Sell</a>
+                <a href="/user/my-listings.html" class="nav-link"><i class="fas fa-list"></i> My Listings</a>
+                <a href="/user/chat.html" class="nav-link"><i class="fas fa-comments"></i> Messages</a>
+                <a href="/user/wishlist.html" class="nav-link"><i class="fas fa-heart"></i> Wishlist</a>
+                <div class="dropdown"><i class="fas fa-user-circle"></i><span id="userName">Account</span><i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu"><a href="/user/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a><a href="/user/my-reviews.html"><i class="fas fa-star"></i> My Reviews</a><a href="/user/report-scam.html"><i class="fas fa-flag"></i> Report</a><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="form-card">
+            <div class="form-header">
+                <h1><i class="fas fa-plus-circle"></i> Sell Your Item</h1>
+                <p>Reach thousands of students on campus</p>
+            </div>
+            <form id="sellForm" enctype="multipart/form-data">
+                <div class="form-group">
+                    <label><i class="fas fa-tag"></i> Product Title</label>
+                    <input type="text" placeholder="e.g., HP Laptop, Biology Textbook" required id="title">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-align-left"></i> Description</label>
+                    <textarea placeholder="Describe your product in detail..." rows="5" required id="description"></textarea>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-folder"></i> Category</label>
+                        <select required id="category">
+                            <option value="">Select category</option>
+                            <option value="Electronics">Electronics</option>
+                            <option value="Furniture">Furniture</option>
+                            <option value="Hostel Essentials">Hostel Essentials</option>
+                            <option value="Books">Books</option>
+                            <option value="Clothing">Clothing</option>
+                            <option value="Appliances">Appliances</option>
+                            <option value="Others">Others</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label><i class="fas fa-clipboard-list"></i> Condition</label>
+                        <select id="condition">
+                            <option value="new">New</option>
+                            <option value="used">Used</option>
+                            <option value="refurbished">Refurbished</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label><i class="fas fa-money-bill"></i> Price (KSh)</label>
+                        <input type="number" placeholder="e.g., 25000" required id="price">
+                    </div>
+                    <div class="form-group">
+                        <label class="checkbox-label"><input type="checkbox" id="negotiable"> Price Negotiable</label>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-map-marker-alt"></i> Location</label>
+                    <input type="text" placeholder="e.g., Hostel Block A, Room 101" required id="location">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-truck"></i> Delivery Option</label>
+                    <select id="deliveryOption">
+                        <option value="pickup">Pickup Only</option>
+                        <option value="delivery">Delivery Only</option>
+                        <option value="both">Both Available</option>
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label><i class="fas fa-images"></i> Product Images</label>
+                    <div class="image-upload-area" onclick="document.getElementById('imageInput').click()">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>Click to upload images</p>
+                        <p style="font-size: 0.8rem;">You can select multiple images (Max 5)</p>
+                        <input type="file" id="imageInput" accept="image/*" multiple style="display: none;" onchange="handleImageSelect(event)">
+                    </div>
+                    <div id="imagePreviewContainer" class="image-preview-container"></div>
+                </div>
+
+                <button type="submit" class="btn-primary" id="submitBtn">
+                    <i class="fas fa-rocket"></i> List Product
+                </button>
+            </form>
+        </div>
+    </div>
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentUser = null;
+        let selectedImages = [];
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            if (!token) { window.location.href = '/login.html'; return; }
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/profile`, { 
+                    headers: { 'Authorization': `Bearer ${token}` } 
+                });
+                if (response.ok) { 
+                    currentUser = await response.json(); 
+                    document.getElementById('userName').textContent = currentUser.username;
+                } else { 
+                    localStorage.removeItem('access_token'); 
+                    window.location.href = '/login.html'; 
+                }
+            } catch (error) { window.location.href = '/login.html'; }
+        }
+        
+        function handleImageSelect(event) {
+            const files = Array.from(event.target.files);
+            if (selectedImages.length + files.length > 5) {
+                showToast('You can only upload up to 5 images', 'warning');
+                return;
+            }
+            files.forEach(file => {
+                if (file.size > 5 * 1024 * 1024) {
+                    showToast(`Image ${file.name} is too large (max 5MB)`, 'warning');
+                    return;
+                }
+                selectedImages.push(file);
+            });
+            updateImagePreview();
+            event.target.value = '';
+        }
+        
+        function updateImagePreview() {
+            const container = document.getElementById('imagePreviewContainer');
+            container.innerHTML = '';
+            selectedImages.forEach((file, index) => {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const previewDiv = document.createElement('div');
+                    previewDiv.className = 'image-preview';
+                    previewDiv.innerHTML = `
+                        <img src="${e.target.result}" alt="Preview">
+                        <button type="button" class="remove-image" onclick="removeImage(${index})">×</button>
+                    `;
+                    container.appendChild(previewDiv);
+                };
+                reader.readAsDataURL(file);
+            });
+        }
+        
+        function removeImage(index) {
+            selectedImages.splice(index, 1);
+            updateImagePreview();
+        }
+        
+        async function uploadImages() {
+            if (selectedImages.length === 0) {
+                showToast('Please select at least one product image', 'warning');
+                return null;
+            }
+            
+            const formData = new FormData();
+            selectedImages.forEach((image) => {
+                formData.append('images', image);
+            });
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/upload-images`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                    },
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    return data.image_urls;
+                } else {
+                    showToast(data.error || 'Failed to upload images', 'error');
+                    return null;
+                }
+            } catch (error) {
+                console.error('Upload error:', error);
+                showToast('Error uploading images', 'error');
+                return null;
+            }
+        }
+        
+        document.getElementById('sellForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const title = document.getElementById('title').value;
+            const description = document.getElementById('description').value;
+            const category = document.getElementById('category').value;
+            const price = parseFloat(document.getElementById('price').value);
+            const location = document.getElementById('location').value;
+            
+            if (!title || !description || !category || !price || !location) {
+                showToast('Please fill in all required fields', 'warning');
+                return;
+            }
+            
+            if (selectedImages.length === 0) {
+                showToast('Please select at least one product image', 'warning');
+                return;
+            }
+            
+            const submitBtn = document.getElementById('submitBtn');
+            submitBtn.disabled = true;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Uploading images...';
+            
+            const imageUrls = await uploadImages();
+            if (!imageUrls) {
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-rocket"></i> List Product';
+                return;
+            }
+            
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating product...';
+            
+            const productData = {
+                title: title,
+                description: description,
+                category: category,
+                condition: document.getElementById('condition').value,
+                price: price,
+                is_negotiable: document.getElementById('negotiable').checked,
+                location: location,
+                delivery_option: document.getElementById('deliveryOption').value,
+                university: currentUser.university,
+                images: imageUrls
+            };
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/products`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                    },
+                    body: JSON.stringify(productData)
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    showToast('Product listed successfully!', 'success');
+                    setTimeout(() => {
+                        window.location.href = '/user/my-listings.html';
+                    }, 2000);
+                } else {
+                    showToast(data.error || 'Failed to list product', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.innerHTML = '<i class="fas fa-rocket"></i> List Product';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Network error', 'error');
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = '<i class="fas fa-rocket"></i> List Product';
+            }
+        });
+        
+        function showToast(message, type) {
+            let container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : type === 'warning' ? 'fa-exclamation-triangle' : 'fa-exclamation-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+        
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('access_token');
+            window.location.href = '/login.html';
+        });
+        
+        checkAuth();
+    </script>
+</body>
+</html>

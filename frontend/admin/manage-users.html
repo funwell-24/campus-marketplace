@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Users - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .navbar { background: #1f2937; color: white; padding: 1rem 2rem; }
+        .nav-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: white; }
+        .logo i { color: #6366f1; }
+        .admin-badge { background: #ef4444; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.7rem; margin-left: 0.5rem; }
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 2rem; }
+        .page-header { margin-bottom: 2rem; }
+        .search-bar { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .search-bar input { flex: 1; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem; }
+        .search-bar select { padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; background: white; }
+        .users-table { background: white; border-radius: 12px; overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; }
+        th, td { padding: 1rem; text-align: left; border-bottom: 1px solid #e5e7eb; }
+        th { background: #f9fafb; font-weight: 600; }
+        .status-badge { display: inline-block; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; font-weight: 600; }
+        .status-verified { background: #d1fae5; color: #065f46; }
+        .status-pending { background: #fed7aa; color: #92400e; }
+        .status-rejected { background: #fee2e2; color: #991b1b; }
+        .status-banned { background: #f3f4f6; color: #374151; }
+        .btn-ban { background: #ef4444; color: white; border: none; padding: 0.25rem 0.75rem; border-radius: 6px; cursor: pointer; margin: 0.25rem; }
+        .btn-unban { background: #10b981; color: white; border: none; padding: 0.25rem 0.75rem; border-radius: 6px; cursor: pointer; margin: 0.25rem; }
+        .btn-verify { background: #6366f1; color: white; border: none; padding: 0.25rem 0.75rem; border-radius: 6px; cursor: pointer; margin: 0.25rem; }
+        .pagination { display: flex; justify-content: center; gap: 0.5rem; margin-top: 2rem; flex-wrap: wrap; }
+        .page-btn { padding: 0.5rem 1rem; border: 1px solid #e5e7eb; background: white; cursor: pointer; border-radius: 6px; }
+        .page-btn.active { background: #6366f1; color: white; border-color: #6366f1; }
+        .loader { text-align: center; padding: 2rem; color: #6b7280; }
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; }
+        .toast { background: white; padding: 1rem 1.5rem; border-radius: 12px; margin-top: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.75rem; border-left: 4px solid; animation: slideIn 0.3s ease; }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        @media (max-width: 768px) { th, td { display: block; } .users-table { overflow-x: scroll; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/index.html'">
+                <i class="fas fa-store"></i><span>Campus<span class="highlight">Market</span></span><span class="admin-badge">Admin</span>
+            </div>
+            <div><a href="/admin/dashboard.html" style="color: #6366f1;">← Back to Dashboard</a></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-users"></i> Manage Users</h1>
+            <p>View, verify, ban, or manage user accounts</p>
+        </div>
+        
+        <div class="search-bar">
+            <input type="text" id="searchInput" placeholder="Search by name, email, or username...">
+            <select id="statusFilter">
+                <option value="">All Status</option>
+                <option value="verified">Verified</option>
+                <option value="pending">Pending</option>
+                <option value="rejected">Rejected</option>
+                <option value="banned">Banned</option>
+            </select>
+        </div>
+        
+        <div class="users-table">
+            <table>
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>User</th>
+                        <th>Contact</th>
+                        <th>University</th>
+                        <th>Status</th>
+                        <th>Joined</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="usersList">
+                    <tr><td colspan="7" style="text-align: center;"><div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading users...</div></td></tr>
+                </tbody>
+            </table>
+        </div>
+        
+        <div class="pagination" id="pagination"></div>
+    </div>
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        let currentPage = 1;
+        let totalPages = 1;
+        
+        async function loadUsers() {
+            const search = document.getElementById('searchInput').value;
+            const status = document.getElementById('statusFilter').value;
+            
+            try {
+                const token = localStorage.getItem('access_token');
+                if (!token) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/admin/users?page=${currentPage}&search=${encodeURIComponent(search)}&status=${status}`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.status === 403) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                if (response.ok) {
+                    const data = await response.json();
+                    displayUsers(data.users);
+                    updatePagination(data);
+                } else {
+                    document.getElementById('usersList').innerHTML = '<tr><td colspan="7" style="text-align: center;">Failed to load users</td></tr>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('usersList').innerHTML = '<tr><td colspan="7" style="text-align: center;">Error loading users. Make sure the server is running.</td></tr>';
+            }
+        }
+        
+        function displayUsers(users) {
+            const tbody = document.getElementById('usersList');
+            
+            if (!users || users.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="7" style="text-align: center;">No users found</td></tr>';
+                return;
+            }
+            
+            tbody.innerHTML = users.map(user => {
+                let statusClass = 'status-pending';
+                let statusText = user.verification_status || 'pending';
+                
+                if (user.is_banned) {
+                    statusClass = 'status-banned';
+                    statusText = 'Banned';
+                } else if (user.verification_status === 'verified') {
+                    statusClass = 'status-verified';
+                } else if (user.verification_status === 'rejected') {
+                    statusClass = 'status-rejected';
+                }
+                
+                return `
+                    <tr>
+                        <td>${user.id}</td>
+                        <td>
+                            <strong>${escapeHtml(user.full_name)}</strong><br>
+                            <small>@${escapeHtml(user.username)}</small>
+                        </td>
+                        <td>
+                            ${escapeHtml(user.email)}<br>
+                            ${escapeHtml(user.phone)}
+                        </td>
+                        <td>${escapeHtml(user.university)}</td>
+                        <td><span class="status-badge ${statusClass}">${statusText}</span></td>
+                        <td>${new Date(user.created_at).toLocaleDateString()}</td>
+                        <td>
+                            ${user.verification_status === 'pending' ? 
+                                `<button class="btn-verify" onclick="verifyUser(${user.id})">✓ Verify</button>` : ''}
+                            ${!user.is_banned ? 
+                                `<button class="btn-ban" onclick="banUser(${user.id})">🔨 Ban</button>` : 
+                                `<button class="btn-unban" onclick="unbanUser(${user.id})">✓ Unban</button>`
+                            }
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function updatePagination(data) {
+            totalPages = data.total_pages || 1;
+            const pagination = document.getElementById('pagination');
+            
+            let html = `<button class="page-btn" onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>Previous</button>`;
+            
+            for (let i = 1; i <= Math.min(totalPages, 5); i++) {
+                html += `<button class="page-btn ${currentPage === i ? 'active' : ''}" onclick="changePage(${i})">${i}</button>`;
+            }
+            
+            html += `<button class="page-btn" onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>Next</button>`;
+            pagination.innerHTML = html;
+        }
+        
+        function changePage(page) {
+            if (page < 1 || page > totalPages) return;
+            currentPage = page;
+            loadUsers();
+        }
+        
+        async function verifyUser(userId) {
+            if (!confirm('Verify this user?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/verify-user/${userId}`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                    },
+                    body: JSON.stringify({ action: 'approve' })
+                });
+                
+                if (response.ok) {
+                    showToast('User verified successfully', 'success');
+                    loadUsers();
+                } else {
+                    showToast('Failed to verify user', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error verifying user', 'error');
+            }
+        }
+        
+        async function banUser(userId) {
+            const reason = prompt('Enter ban reason:');
+            if (!reason) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/users/${userId}/ban`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                    },
+                    body: JSON.stringify({ reason })
+                });
+                
+                if (response.ok) {
+                    showToast('User banned successfully', 'success');
+                    loadUsers();
+                } else {
+                    showToast('Failed to ban user', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error banning user', 'error');
+            }
+        }
+        
+        async function unbanUser(userId) {
+            if (!confirm('Unban this user?')) return;
+            
+            try {
+                const response = await fetch(`${API_BASE_URL}/admin/users/${userId}/unban`, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Bearer ${localStorage.getItem('access_token')}`
+                    }
+                });
+                
+                if (response.ok) {
+                    showToast('User unbanned successfully', 'success');
+                    loadUsers();
+                } else {
+                    showToast('Failed to unban user', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error unbanning user', 'error');
+            }
+        }
+        
+        function showToast(message, type) {
+            let container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Event listeners
+        document.getElementById('searchInput').addEventListener('input', () => {
+            currentPage = 1;
+            loadUsers();
+        });
+        
+        document.getElementById('statusFilter').addEventListener('change', () => {
+            currentPage = 1;
+            loadUsers();
+        });
+        
+        // Initial load
+        loadUsers();
+    </script>
+</body>
+</html>

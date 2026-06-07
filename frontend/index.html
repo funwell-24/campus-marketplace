@@ -1,0 +1,1058 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CampusMarket - Buy & Sell on Campus Safely</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #ffffff;
+            line-height: 1.5;
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #6366f1;
+            border-radius: 5px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #4f46e5;
+        }
+
+        /* Navigation */
+        .navbar {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            border-bottom: 1px solid rgba(0,0,0,0.05);
+        }
+
+        .nav-container {
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+
+        .logo {
+            font-size: 1.6rem;
+            font-weight: 800;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .logo:hover {
+            transform: scale(1.05);
+        }
+
+        .logo i {
+            color: #6366f1;
+            font-size: 1.8rem;
+        }
+
+        .logo .highlight {
+            color: #6366f1;
+        }
+
+        .search-bar {
+            flex: 1;
+            max-width: 500px;
+            position: relative;
+        }
+
+        .search-bar i {
+            position: absolute;
+            left: 1rem;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #9ca3af;
+        }
+
+        .search-bar input {
+            width: 100%;
+            padding: 0.75rem 1rem 0.75rem 2.5rem;
+            border: 2px solid #e5e7eb;
+            border-radius: 50px;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+            background: #f9fafb;
+        }
+
+        .search-bar input:focus {
+            outline: none;
+            border-color: #6366f1;
+            background: white;
+            box-shadow: 0 0 0 3px rgba(99,102,241,0.1);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .nav-link {
+            color: #4b5563;
+            text-decoration: none;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+
+        .nav-link:hover {
+            background: #f3f4f6;
+            color: #6366f1;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.25rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(99,102,241,0.3);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 2px solid #6366f1;
+            color: #6366f1;
+            padding: 0.6rem 1.25rem;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-outline:hover {
+            background: #6366f1;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        /* Hero Section */
+        .hero {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 5rem 2rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.1)" fill-opacity="1" d="M0,96L48,112C96,128,192,160,288,160C384,160,480,128,576,122.7C672,117,768,139,864,154.7C960,171,1056,181,1152,165.3C1248,149,1344,107,1392,85.3L1440,64L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"></path></svg>') no-repeat bottom;
+            background-size: cover;
+            opacity: 0.1;
+        }
+
+        .hero-content {
+            max-width: 800px;
+            margin: 0 auto;
+            text-align: center;
+            position: relative;
+            z-index: 1;
+        }
+
+        .hero h1 {
+            font-size: 3.5rem;
+            margin-bottom: 1rem;
+            font-weight: 800;
+            animation: fadeInUp 0.8s ease;
+        }
+
+        .hero .highlight {
+            color: #fbbf24;
+        }
+
+        .hero p {
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.95;
+            animation: fadeInUp 0.8s ease 0.2s backwards;
+        }
+
+        .hero .btn-primary {
+            animation: fadeInUp 0.8s ease 0.4s backwards;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stats {
+            display: flex;
+            justify-content: center;
+            gap: 4rem;
+            margin-top: 3rem;
+            animation: fadeInUp 0.8s ease 0.6s backwards;
+        }
+
+        .stat {
+            text-align: center;
+        }
+
+        .stat h3 {
+            font-size: 2.5rem;
+            font-weight: 800;
+        }
+
+        .stat p {
+            font-size: 0.9rem;
+            margin-top: 0.5rem;
+            opacity: 0.9;
+        }
+
+        /* Categories Section */
+        .categories {
+            padding: 4rem 2rem;
+            background: white;
+        }
+
+        .container {
+            max-width: 1280px;
+            margin: 0 auto;
+        }
+
+        .section-title {
+            text-align: center;
+            font-size: 2rem;
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+        }
+
+        .section-subtitle {
+            text-align: center;
+            color: #6b7280;
+            margin-bottom: 3rem;
+        }
+
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+            gap: 1.5rem;
+        }
+
+        .category-card {
+            background: linear-gradient(135deg, #f9fafb 0%, #ffffff 100%);
+            padding: 1.8rem 1rem;
+            text-align: center;
+            border-radius: 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            border: 1px solid #e5e7eb;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.05);
+        }
+
+        .category-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 30px -10px rgba(99,102,241,0.2);
+            border-color: #6366f1;
+        }
+
+        .category-card i {
+            font-size: 2.5rem;
+            color: #6366f1;
+            margin-bottom: 0.75rem;
+        }
+
+        .category-card span {
+            font-weight: 600;
+            color: #1f2937;
+        }
+
+        /* Filters Bar */
+        .filters-bar {
+            background: white;
+            padding: 1rem 2rem;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            position: sticky;
+            top: 73px;
+            z-index: 999;
+            border-bottom: 1px solid #e5e7eb;
+        }
+
+        .filters-bar .container {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .filter-select {
+            padding: 0.6rem 1rem;
+            border: 1px solid #e5e7eb;
+            border-radius: 10px;
+            background: white;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-size: 0.9rem;
+        }
+
+        .filter-select:hover {
+            border-color: #6366f1;
+        }
+
+        /* Products Section */
+        .products-section {
+            padding: 4rem 2rem;
+            background: #f9fafb;
+        }
+
+        .section-header {
+            text-align: center;
+            margin-bottom: 3rem;
+        }
+
+        .section-header h2 {
+            font-size: 2rem;
+            color: #1f2937;
+            margin-bottom: 0.5rem;
+        }
+
+        .section-header p {
+            color: #6b7280;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 2rem;
+        }
+
+        .product-card {
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+            cursor: pointer;
+            border: 1px solid #e5e7eb;
+        }
+
+        .product-card:hover {
+            transform: translateY(-8px);
+            box-shadow: 0 20px 30px -10px rgba(0,0,0,0.1);
+        }
+
+        .product-image {
+            position: relative;
+            height: 220px;
+            overflow: hidden;
+            background: #f3f4f6;
+        }
+
+        .product-image img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s;
+        }
+
+        .product-card:hover .product-image img {
+            transform: scale(1.08);
+        }
+
+        .product-badge {
+            position: absolute;
+            top: 1rem;
+            left: 1rem;
+            background: #6366f1;
+            color: white;
+            padding: 0.25rem 0.75rem;
+            border-radius: 50px;
+            font-size: 0.7rem;
+            font-weight: 600;
+        }
+
+        .product-info {
+            padding: 1.2rem;
+        }
+
+        .product-title {
+            font-size: 1rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            color: #1f2937;
+        }
+
+        .product-price {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: #6366f1;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.8rem;
+            color: #6b7280;
+            padding-top: 0.5rem;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        .seller-info {
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .verified-badge {
+            color: #10b981;
+            font-size: 0.7rem;
+        }
+
+        .btn-load-more {
+            display: block;
+            width: 200px;
+            margin: 3rem auto 0;
+            padding: 0.9rem;
+            background: white;
+            border: 2px solid #6366f1;
+            color: #6366f1;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-load-more:hover {
+            background: #6366f1;
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .loader {
+            text-align: center;
+            padding: 3rem;
+            color: #6b7280;
+        }
+
+        .loader i {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            color: #6366f1;
+        }
+
+        /* CTA Section */
+        .cta-section {
+            background: linear-gradient(135deg, #6366f1, #4f46e5);
+            color: white;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+
+        .cta-content h2 {
+            font-size: 2rem;
+            margin-bottom: 1rem;
+        }
+
+        .cta-content p {
+            margin-bottom: 2rem;
+            opacity: 0.9;
+        }
+
+        .cta-btn {
+            background: white;
+            color: #6366f1;
+            border: none;
+            padding: 0.9rem 2rem;
+            border-radius: 50px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1rem;
+        }
+
+        .cta-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+
+        /* Footer */
+        .footer {
+            background: #111827;
+            color: white;
+            padding: 3rem 2rem;
+        }
+
+        .footer-content {
+            max-width: 1280px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+        }
+
+        .footer-section h3 {
+            margin-bottom: 1rem;
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .footer-section p {
+            color: #9ca3af;
+            line-height: 1.6;
+            margin: 0.5rem 0;
+        }
+
+        .footer-section i {
+            margin-right: 0.5rem;
+            color: #6366f1;
+        }
+
+        .footer-section a {
+            color: #9ca3af;
+            text-decoration: none;
+            transition: color 0.3s;
+        }
+
+        .footer-section a:hover {
+            color: #6366f1;
+        }
+
+        .footer-bottom {
+            text-align: center;
+            padding-top: 2rem;
+            margin-top: 2rem;
+            border-top: 1px solid #374151;
+            color: #6b7280;
+        }
+
+        .toast-container {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            z-index: 2000;
+        }
+
+        .toast {
+            background: white;
+            padding: 1rem 1.5rem;
+            border-radius: 12px;
+            margin-top: 0.5rem;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            animation: slideIn 0.3s ease;
+            border-left: 4px solid;
+        }
+
+        .toast.success {
+            border-left-color: #10b981;
+        }
+        .toast.error {
+            border-left-color: #ef4444;
+        }
+        .toast.warning {
+            border-left-color: #f59e0b;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOut {
+            from {
+                transform: translateX(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .nav-container {
+                flex-direction: column;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+            
+            .stats {
+                gap: 2rem;
+            }
+            
+            .category-grid {
+                grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+            }
+            
+            .filters-bar .container {
+                justify-content: flex-start;
+            }
+            
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/'">
+                <i class="fas fa-store"></i>
+                <span>Campus<span class="highlight">Market</span></span>
+            </div>
+            
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Search products, categories..." id="searchInput">
+            </div>
+            
+            <div class="nav-links">
+                <a href="/" class="nav-link"><i class="fas fa-home"></i> Home</a>
+                <a href="/register.html" class="btn-primary">Get Started <i class="fas fa-arrow-right"></i></a>
+                <a href="/login.html" class="btn-outline">Login</a>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-content">
+            <h1>Buy & Sell on Campus <span class="highlight">Safely</span></h1>
+            <p>Connect with students from Chuka University, University of Embu, Meru University and more!</p>
+            <a href="/register.html" class="btn-primary" style="display: inline-block;">Start Selling Today →</a>
+            <div class="stats">
+                <div class="stat">
+                    <h3 id="totalProducts">0</h3>
+                    <p>Products</p>
+                </div>
+                <div class="stat">
+                    <h3 id="totalSellers">0</h3>
+                    <p>Sellers</p>
+                </div>
+                <div class="stat">
+                    <h3 id="totalUniversities">0</h3>
+                    <p>Universities</p>
+                </div>
+                <div class="stat">
+                    <h3 id="productsSold">0</h3>
+                    <p>Sold</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Categories -->
+    <section class="categories">
+        <div class="container">
+            <h2 class="section-title">Browse Categories</h2>
+            <p class="section-subtitle">Find exactly what you're looking for</p>
+            <div class="category-grid" id="categoriesGrid">
+                <div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading categories...</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Filters Bar -->
+    <div class="filters-bar">
+        <div class="container">
+            <select id="universityFilter" class="filter-select">
+                <option value="">🏛️ All Universities</option>
+                <option value="Chuka University">Chuka University</option>
+                <option value="University of Embu">University of Embu</option>
+                <option value="Meru University of Science and Technology">Meru University</option>
+                <option value="Kenya Methodist University">Kenya Methodist University</option>
+            </select>
+            
+            <select id="categoryFilter" class="filter-select">
+                <option value="">📁 All Categories</option>
+            </select>
+            
+            <select id="priceFilter" class="filter-select">
+                <option value="">💰 Price Range</option>
+                <option value="0-500">Under KSh 500</option>
+                <option value="500-1000">KSh 500 - 1,000</option>
+                <option value="1000-5000">KSh 1,000 - 5,000</option>
+                <option value="5000-10000">KSh 5,000 - 10,000</option>
+                <option value="10000-1000000">KSh 10,000+</option>
+            </select>
+            
+            <select id="conditionFilter" class="filter-select">
+                <option value="">🆕 Condition</option>
+                <option value="new">New</option>
+                <option value="used">Used</option>
+                <option value="refurbished">Refurbished</option>
+            </select>
+            
+            <select id="sortFilter" class="filter-select">
+                <option value="newest">📅 Newest First</option>
+                <option value="price_low">💰 Price: Low to High</option>
+                <option value="price_high">💰 Price: High to Low</option>
+                <option value="popular">🔥 Most Popular</option>
+            </select>
+        </div>
+    </div>
+
+    <!-- Products Section -->
+    <section class="products-section">
+        <div class="container">
+            <div class="section-header">
+                <h2>🔥 Latest Products</h2>
+                <p>Discover the newest items from students around your campus</p>
+            </div>
+            <div class="products-grid" id="productsGrid">
+                <div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading amazing products...</div>
+            </div>
+            <button id="loadMoreBtn" class="btn-load-more" style="display: none;">Load More <i class="fas fa-arrow-down"></i></button>
+        </div>
+    </section>
+
+    <!-- CTA Section -->
+    <section class="cta-section">
+        <div class="cta-content">
+            <h2>Ready to Start Selling?</h2>
+            <p>Join thousands of students already making money on CampusMarket</p>
+            <button class="cta-btn" onclick="window.location.href='/register.html'">Create Free Account <i class="fas fa-arrow-right"></i></button>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-section">
+                <h3><i class="fas fa-store"></i> CampusMarket</h3>
+                <p>Your trusted campus marketplace for buying and selling items safely within your university community.</p>
+                <p style="margin-top: 1rem;">⭐ Rated 4.8/5 by students</p>
+            </div>
+            <div class="footer-section">
+                <h3><i class="fas fa-link"></i> Quick Links</h3>
+                <p><i class="fas fa-chevron-right"></i> <a href="/">Home</a></p>
+                <p><i class="fas fa-chevron-right"></i> <a href="/register.html">Register</a></p>
+                <p><i class="fas fa-chevron-right"></i> <a href="/login.html">Login</a></p>
+                <p><i class="fas fa-chevron-right"></i> <a href="#">How it Works</a></p>
+            </div>
+            <div class="footer-section">
+                <h3><i class="fas fa-shield-alt"></i> Safety Tips</h3>
+                <p>✓ Meet in safe public places</p>
+                <p>✓ Verify seller identity</p>
+                <p>✓ Report suspicious activity</p>
+                <p>✓ Use secure payment methods</p>
+                <p>✓ Check seller ratings</p>
+            </div>
+            <div class="footer-section">
+                <h3><i class="fas fa-envelope"></i> Contact Us</h3>
+                <p><i class="fas fa-envelope"></i> <a href="mailto:support@campusmarket.com">support@campusmarket.com</a></p>
+                <p><i class="fas fa-phone"></i> +254 712 345 678</p>
+                <p><i class="fas fa-clock"></i> Mon-Fri: 9am - 6pm</p>
+                <p><i class="fab fa-whatsapp"></i> +254 712 345 679</p>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2024 CampusMarket. All rights reserved. Buy and sell safely on campus.</p>
+        </div>
+    </footer>
+
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentPage = 1;
+        let isLoading = false;
+        let totalPages = 1;
+        let currentFilters = {
+            category: '',
+            university: '',
+            min_price: '',
+            max_price: '',
+            condition: '',
+            sort: 'newest',
+            search: ''
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            loadCategories();
+            loadLatestProducts();
+            loadStats();
+            setupEventListeners();
+        });
+
+        async function loadCategories() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/categories`);
+                const categories = await response.json();
+                
+                const categoriesGrid = document.getElementById('categoriesGrid');
+                if (categoriesGrid) {
+                    categoriesGrid.innerHTML = categories.map(cat => `
+                        <div class="category-card" onclick="filterByCategory('${cat.name}')">
+                            <i class="fas ${getCategoryIcon(cat.name)}"></i>
+                            <span>${cat.name}</span>
+                        </div>
+                    `).join('');
+                }
+                
+                const categoryFilter = document.getElementById('categoryFilter');
+                if (categoryFilter) {
+                    categories.forEach(cat => {
+                        const option = document.createElement('option');
+                        option.value = cat.name;
+                        option.textContent = cat.name;
+                        categoryFilter.appendChild(option);
+                    });
+                }
+            } catch (error) {
+                console.error('Error loading categories:', error);
+            }
+        }
+
+        function getCategoryIcon(category) {
+            const icons = {
+                'Electronics': 'fa-laptop',
+                'Furniture': 'fa-couch',
+                'Hostel Essentials': 'fa-home',
+                'Books': 'fa-book',
+                'Clothing': 'fa-tshirt',
+                'Appliances': 'fa-microwave',
+                'Others': 'fa-box'
+            };
+            return icons[category] || 'fa-tag';
+        }
+
+        async function loadLatestProducts(reset = true) {
+            if (isLoading) return;
+            isLoading = true;
+            
+            if (reset) {
+                currentPage = 1;
+                document.getElementById('productsGrid').innerHTML = '<div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading amazing products...</div>';
+            }
+            
+            try {
+                let url = `${API_BASE_URL}/products?page=${currentPage}&per_page=12`;
+                
+                if (currentFilters.category) url += `&category=${currentFilters.category}`;
+                if (currentFilters.university) url += `&university=${currentFilters.university}`;
+                if (currentFilters.min_price) url += `&min_price=${currentFilters.min_price}`;
+                if (currentFilters.max_price) url += `&max_price=${currentFilters.max_price}`;
+                if (currentFilters.condition) url += `&condition=${currentFilters.condition}`;
+                if (currentFilters.sort) url += `&sort=${currentFilters.sort}`;
+                if (currentFilters.search) url += `&search=${encodeURIComponent(currentFilters.search)}`;
+                
+                const response = await fetch(url);
+                const data = await response.json();
+                
+                totalPages = data.total_pages || 1;
+                
+                if (data.products && data.products.length > 0) {
+                    if (reset) document.getElementById('productsGrid').innerHTML = '';
+                    displayProducts(data.products);
+                    currentPage++;
+                } else if (reset) {
+                    document.getElementById('productsGrid').innerHTML = `
+                        <div style="text-align: center; grid-column: 1/-1; padding: 3rem;">
+                            <i class="fas fa-box-open" style="font-size: 3rem; color: #9ca3af; margin-bottom: 1rem; display: block;"></i>
+                            <h3>No products found</h3>
+                            <p>Be the first to sell something on CampusMarket!</p>
+                            <button class="btn-load-more" onclick="window.location.href='/register.html'" style="margin-top: 1rem;">Start Selling</button>
+                        </div>
+                    `;
+                }
+                
+                const loadMoreBtn = document.getElementById('loadMoreBtn');
+                if (loadMoreBtn) {
+                    loadMoreBtn.style.display = currentPage <= totalPages ? 'block' : 'none';
+                }
+                
+            } catch (error) {
+                console.error('Error loading products:', error);
+                document.getElementById('productsGrid').innerHTML = '<p style="text-align: center; grid-column: 1/-1; padding: 3rem; color: red;">Error loading products. Please refresh the page.</p>';
+            } finally {
+                isLoading = false;
+            }
+        }
+
+        function displayProducts(products) {
+            const productsGrid = document.getElementById('productsGrid');
+            products.forEach(product => {
+                const price = formatPrice(product.price);
+                const conditionBadge = product.product_condition === 'new' ? 'New' : 
+                                      product.product_condition === 'used' ? 'Used' : 'Refurbished';
+                
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.onclick = () => viewProduct(product.id);
+                card.innerHTML = `
+                    <div class="product-image">
+                        <img src="${product.primary_image || 'https://via.placeholder.com/400x200?text=No+Image'}" alt="${product.title}">
+                        <div class="product-badge">${conditionBadge}</div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">${escapeHtml(product.title)}</div>
+                        <div class="product-price">${price}</div>
+                        <div class="product-meta">
+                            <div class="seller-info">
+                                <i class="fas fa-user-circle"></i>
+                                <span>${escapeHtml(product.username)}</span>
+                                ${product.seller_verified ? '<i class="fas fa-check-circle verified-badge"></i>' : ''}
+                            </div>
+                            <span><i class="fas fa-eye"></i> ${product.views || 0}</span>
+                        </div>
+                    </div>
+                `;
+                productsGrid.appendChild(card);
+            });
+        }
+
+        function formatPrice(price) {
+            return `KSh ${parseFloat(price).toLocaleString()}`;
+        }
+
+        function viewProduct(productId) {
+            window.location.href = `/product-detail.html?id=${productId}`;
+        }
+
+        async function loadStats() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/stats`);
+                const stats = await response.json();
+                
+                document.getElementById('totalProducts').textContent = stats.total_products || 0;
+                document.getElementById('totalSellers').textContent = stats.active_sellers || 0;
+                document.getElementById('totalUniversities').textContent = stats.universities || 0;
+                document.getElementById('productsSold').textContent = stats.products_sold || 0;
+                
+            } catch (error) {
+                console.error('Error loading stats:', error);
+            }
+        }
+
+        function setupEventListeners() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) {
+                let searchTimeout;
+                searchInput.oninput = (e) => {
+                    clearTimeout(searchTimeout);
+                    searchTimeout = setTimeout(() => {
+                        currentFilters.search = e.target.value;
+                        loadLatestProducts(true);
+                    }, 500);
+                };
+            }
+            
+            const universityFilter = document.getElementById('universityFilter');
+            const categoryFilter = document.getElementById('categoryFilter');
+            const priceFilter = document.getElementById('priceFilter');
+            const conditionFilter = document.getElementById('conditionFilter');
+            const sortFilter = document.getElementById('sortFilter');
+            const loadMoreBtn = document.getElementById('loadMoreBtn');
+            
+            if (universityFilter) universityFilter.onchange = (e) => {
+                currentFilters.university = e.target.value;
+                loadLatestProducts(true);
+            };
+            
+            if (categoryFilter) categoryFilter.onchange = (e) => {
+                currentFilters.category = e.target.value;
+                loadLatestProducts(true);
+            };
+            
+            if (priceFilter) priceFilter.onchange = (e) => {
+                const [min, max] = e.target.value.split('-');
+                currentFilters.min_price = min;
+                currentFilters.max_price = max;
+                loadLatestProducts(true);
+            };
+            
+            if (conditionFilter) conditionFilter.onchange = (e) => {
+                currentFilters.condition = e.target.value;
+                loadLatestProducts(true);
+            };
+            
+            if (sortFilter) sortFilter.onchange = (e) => {
+                currentFilters.sort = e.target.value;
+                loadLatestProducts(true);
+            };
+            
+            if (loadMoreBtn) loadMoreBtn.onclick = () => loadLatestProducts(false);
+            
+            window.addEventListener('scroll', () => {
+                if (isLoading) return;
+                if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) {
+                    loadLatestProducts(false);
+                }
+            });
+        }
+
+        function filterByCategory(category) {
+            currentFilters.category = category;
+            const categoryFilter = document.getElementById('categoryFilter');
+            if (categoryFilter) categoryFilter.value = category;
+            loadLatestProducts(true);
+            document.querySelector('.products-section').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buy Products - CampusMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .navbar { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .nav-container { max-width: 1280px; margin: 0 auto; padding: 1rem 2rem; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+        .logo i { color: #6366f1; }
+        .logo .highlight { color: #6366f1; }
+        .search-bar { flex: 1; max-width: 400px; position: relative; }
+        .search-bar i { position: absolute; left: 1rem; top: 50%; transform: translateY(-50%); color: #9ca3af; }
+        .search-bar input { width: 100%; padding: 0.75rem 1rem 0.75rem 2.5rem; border: 1px solid #e5e7eb; border-radius: 50px; }
+        .nav-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .nav-link { color: #4b5563; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; }
+        .nav-link:hover, .nav-link.active { background: #6366f1; color: white; }
+        .dropdown { position: relative; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; }
+        .dropdown-menu { position: absolute; top: 100%; right: 0; background: white; box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-radius: 8px; min-width: 150px; display: none; z-index: 1000; }
+        .dropdown:hover .dropdown-menu { display: block; }
+        .dropdown-menu a { display: block; padding: 0.75rem 1rem; color: #4b5563; text-decoration: none; }
+        .dropdown-menu a:hover { background: #f3f4f6; }
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 2rem; }
+        .page-header { margin-bottom: 2rem; }
+        .filters-bar { background: white; padding: 1rem; border-radius: 12px; margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap; align-items: center; }
+        .filter-select { padding: 0.5rem 1rem; border: 1px solid #e5e7eb; border-radius: 8px; background: white; cursor: pointer; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .product-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .product-image { height: 200px; background: #f3f4f6; position: relative; }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; }
+        .product-badge { position: absolute; top: 1rem; left: 1rem; background: #6366f1; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; }
+        .product-actions { position: absolute; top: 1rem; right: 1rem; display: flex; gap: 0.5rem; }
+        .action-btn { background: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; transition: all 0.2s; }
+        .action-btn:hover { background: #ef4444; color: white; }
+        .product-info { padding: 1rem; }
+        .product-title { font-weight: 600; margin-bottom: 0.5rem; }
+        .product-price { font-size: 1.25rem; font-weight: 700; color: #6366f1; margin-bottom: 0.5rem; }
+        .product-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #6b7280; }
+        .seller-info { display: flex; align-items: center; gap: 0.25rem; }
+        .verified-badge { color: #10b981; font-size: 0.7rem; }
+        .btn-primary { background: #6366f1; color: white; border: none; padding: 0.5rem 1rem; border-radius: 8px; cursor: pointer; }
+        .loader { text-align: center; padding: 2rem; color: #6b7280; }
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; }
+        .toast { background: white; padding: 1rem 1.5rem; border-radius: 12px; margin-top: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.75rem; border-left: 4px solid; animation: slideIn 0.3s ease; }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        .modal { display: none; position: fixed; z-index: 2000; left: 0; top: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); }
+        .modal-content { background: white; margin: 10% auto; padding: 2rem; border-radius: 12px; width: 90%; max-width: 500px; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @media (max-width: 768px) { .nav-container { flex-direction: column; } .filters-bar { flex-direction: column; } .products-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/'"><i class="fas fa-store"></i><span>Campus<span class="highlight">Market</span></span></div>
+            <div class="search-bar"><i class="fas fa-search"></i><input type="text" placeholder="Search products..." id="searchInput"></div>
+            <div class="nav-links">
+                <a href="/user/buy-products.html" class="nav-link active"><i class="fas fa-shopping-cart"></i> Buy</a>
+                <a href="/user/sell-product.html" class="nav-link"><i class="fas fa-plus-circle"></i> Sell</a>
+                <a href="/user/my-listings.html" class="nav-link"><i class="fas fa-list"></i> My Listings</a>
+                <a href="/user/chat.html" class="nav-link"><i class="fas fa-comments"></i> Messages</a>
+                <a href="/user/wishlist.html" class="nav-link"><i class="fas fa-heart"></i> Wishlist</a>
+                <div class="dropdown"><i class="fas fa-user-circle"></i><span id="userName">Account</span><i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu"><a href="/user/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a><a href="/user/my-reviews.html"><i class="fas fa-star"></i> My Reviews</a><a href="/user/report-scam.html"><i class="fas fa-flag"></i> Report</a><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header"><h1>Browse Products</h1><p>Find amazing deals from students around your campus</p></div>
+        <div class="filters-bar">
+            <select id="universityFilter" class="filter-select"><option value="">All Universities</option><option value="Chuka University">Chuka University</option><option value="University of Embu">University of Embu</option><option value="Meru University">Meru University</option><option value="Kenya Methodist University">Kenya Methodist University</option></select>
+            <select id="categoryFilter" class="filter-select"><option value="">All Categories</option><option value="Electronics">Electronics</option><option value="Furniture">Furniture</option><option value="Hostel Essentials">Hostel Essentials</option><option value="Books">Books</option><option value="Clothing">Clothing</option><option value="Appliances">Appliances</option></select>
+            <select id="priceFilter" class="filter-select"><option value="">Price Range</option><option value="0-500">Under KSh 500</option><option value="500-5000">KSh 500 - 5,000</option><option value="5000-20000">KSh 5,000 - 20,000</option><option value="20000-100000">KSh 20,000+</option></select>
+            <select id="conditionFilter" class="filter-select"><option value="">All Conditions</option><option value="new">New</option><option value="used">Used</option></select>
+            <select id="sortFilter" class="filter-select"><option value="newest">Newest First</option><option value="price_low">Price: Low to High</option><option value="price_high">Price: High to Low</option><option value="popular">Most Popular</option></select>
+        </div>
+        <div class="products-grid" id="productsGrid"><div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading products...</div></div>
+    </div>
+
+    <div id="toastContainer"></div>
+    <div id="chatModal" class="modal"><div class="modal-content"><h3>Chat with Seller</h3><textarea id="chatMessage" rows="4" placeholder="Type your message..."></textarea><button class="btn-primary" onclick="sendChatMessage()" style="margin-top: 1rem;">Send Message</button><button onclick="closeModal()" style="margin-top: 0.5rem;">Cancel</button></div></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentUser = null, currentPage = 1, isLoading = false, selectedSellerId = null, selectedProductId = null;
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            if (!token) { window.location.href = '/login.html'; return; }
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/profile`, { headers: { 'Authorization': `Bearer ${token}` } });
+                if (response.ok) { currentUser = await response.json(); document.getElementById('userName').textContent = currentUser.username; loadProducts(); }
+                else { localStorage.removeItem('access_token'); window.location.href = '/login.html'; }
+            } catch (error) { window.location.href = '/login.html'; }
+        }
+        
+        async function loadProducts(reset = true) {
+            if (isLoading) return;
+            isLoading = true;
+            if (reset) { currentPage = 1; document.getElementById('productsGrid').innerHTML = '<div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading products...</div>'; }
+            try {
+                let url = `${API_BASE_URL}/products?page=${currentPage}&per_page=12&sort=${document.getElementById('sortFilter').value}`;
+                const university = document.getElementById('universityFilter').value;
+                const category = document.getElementById('categoryFilter').value;
+                const price = document.getElementById('priceFilter').value;
+                const condition = document.getElementById('conditionFilter').value;
+                const search = document.getElementById('searchInput').value;
+                if (university) url += `&university=${university}`;
+                if (category) url += `&category=${category}`;
+                if (condition) url += `&condition=${condition}`;
+                if (price) { const [min, max] = price.split('-'); url += `&min_price=${min}`; if (max) url += `&max_price=${max}`; }
+                if (search) url += `&search=${encodeURIComponent(search)}`;
+                const response = await fetch(url);
+                const data = await response.json();
+                if (reset) document.getElementById('productsGrid').innerHTML = '';
+                if (data.products && data.products.length > 0) { displayProducts(data.products); currentPage++; }
+                else if (reset) document.getElementById('productsGrid').innerHTML = '<p style="text-align: center; grid-column: 1/-1; padding: 3rem;">No products found.</p>';
+            } catch (error) { console.error('Error:', error); }
+            finally { isLoading = false; }
+        }
+        
+        function displayProducts(products) {
+            const grid = document.getElementById('productsGrid');
+            products.forEach(product => {
+                const card = document.createElement('div');
+                card.className = 'product-card';
+                card.innerHTML = `
+                    <div class="product-image"><img src="${product.primary_image || 'https://via.placeholder.com/400'}" alt="${product.title}"><div class="product-badge">${product.product_condition === 'new' ? 'New' : 'Used'}</div>
+                    <div class="product-actions"><button class="action-btn" onclick="event.stopPropagation(); saveToWishlist(${product.id})"><i class="far fa-heart"></i></button></div></div>
+                    <div class="product-info"><div class="product-title">${escapeHtml(product.title)}</div><div class="product-price">KSh ${parseFloat(product.price).toLocaleString()}</div>
+                    <div class="product-meta"><div class="seller-info"><span>${escapeHtml(product.username)}</span>${product.seller_verified ? '<i class="fas fa-check-circle verified-badge"></i>' : ''}</div>
+                    <button class="action-btn" onclick="event.stopPropagation(); openChat('${product.seller_id}', ${product.id})"><i class="fas fa-comment"></i> Chat</button></div></div>
+                `;
+                card.onclick = () => viewProduct(product.id);
+                grid.appendChild(card);
+            });
+        }
+        
+        async function saveToWishlist(productId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/products/${productId}/favorite`, { method: 'POST', headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } });
+                const data = await response.json();
+                showToast(`Product ${data.action} from wishlist`, 'success');
+            } catch (error) { showToast('Error saving to wishlist', 'error'); }
+        }
+        
+        function openChat(sellerId, productId) { selectedSellerId = sellerId; selectedProductId = productId; document.getElementById('chatModal').style.display = 'block'; }
+        
+        async function sendChatMessage() {
+            const message = document.getElementById('chatMessage').value;
+            if (!message) { showToast('Please enter a message', 'error'); return; }
+            try {
+                const response = await fetch(`${API_BASE_URL}/chat/send`, { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }, body: JSON.stringify({ receiver_id: selectedSellerId, message: message, product_id: selectedProductId }) });
+                if (response.ok) { showToast('Message sent successfully!', 'success'); closeModal(); document.getElementById('chatMessage').value = ''; }
+                else showToast('Failed to send message', 'error');
+            } catch (error) { showToast('Error sending message', 'error'); }
+        }
+        
+        function viewProduct(productId) { window.location.href = `/product-detail.html?id=${productId}`; }
+        function showToast(message, type) { const container = document.getElementById('toastContainer'); const toast = document.createElement('div'); toast.className = `toast ${type}`; toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${message}</span>`; container.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+        function closeModal() { document.getElementById('chatModal').style.display = 'none'; }
+        function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        
+        document.getElementById('universityFilter').addEventListener('change', () => loadProducts(true));
+        document.getElementById('categoryFilter').addEventListener('change', () => loadProducts(true));
+        document.getElementById('priceFilter').addEventListener('change', () => loadProducts(true));
+        document.getElementById('conditionFilter').addEventListener('change', () => loadProducts(true));
+        document.getElementById('sortFilter').addEventListener('change', () => loadProducts(true));
+        let searchTimeout; document.getElementById('searchInput').addEventListener('input', (e) => { clearTimeout(searchTimeout); searchTimeout = setTimeout(() => loadProducts(true), 500); });
+        document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.removeItem('access_token'); window.location.href = '/login.html'; });
+        window.addEventListener('scroll', () => { if (window.innerHeight + window.scrollY >= document.body.offsetHeight - 500) loadProducts(false); });
+        checkAuth();
+    </script>
+</body>
+</html>

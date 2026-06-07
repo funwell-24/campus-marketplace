@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Listings - CampusMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .navbar { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 1rem 2rem; }
+        .nav-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+        .logo i { color: #6366f1; }
+        .logo .highlight { color: #6366f1; }
+        .nav-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .nav-link { color: #4b5563; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; }
+        .nav-link:hover, .nav-link.active { background: #6366f1; color: white; }
+        .dropdown { position: relative; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; }
+        .dropdown-menu { position: absolute; top: 100%; right: 0; background: white; box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-radius: 8px; min-width: 150px; display: none; z-index: 1000; }
+        .dropdown:hover .dropdown-menu { display: block; }
+        .dropdown-menu a { display: block; padding: 0.75rem 1rem; color: #4b5563; text-decoration: none; }
+        .dropdown-menu a:hover { background: #f3f4f6; }
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 2rem; }
+        .page-header { margin-bottom: 2rem; }
+        .stats-tabs { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; }
+        .stat-tab { background: white; padding: 1rem 1.5rem; border-radius: 12px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+        .stat-tab:hover { border-color: #6366f1; }
+        .stat-tab.active { background: #6366f1; color: white; }
+        .stat-tab .number { font-size: 1.5rem; font-weight: 800; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .product-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .product-image { height: 200px; background: #f3f4f6; position: relative; }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; }
+        .product-badge { position: absolute; top: 1rem; left: 1rem; background: #f59e0b; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.75rem; }
+        .product-actions { position: absolute; top: 1rem; right: 1rem; }
+        .action-btn { background: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; transition: all 0.2s; }
+        .action-btn:hover { background: #ef4444; color: white; }
+        .product-info { padding: 1rem; }
+        .product-title { font-weight: 600; margin-bottom: 0.5rem; }
+        .product-price { font-size: 1.25rem; font-weight: 700; color: #6366f1; margin-bottom: 0.5rem; }
+        .product-meta { display: flex; justify-content: space-between; font-size: 0.8rem; color: #6b7280; margin-top: 0.5rem; }
+        .btn-primary { background: #6366f1; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; }
+        .toast { background: white; padding: 1rem 1.5rem; border-radius: 12px; margin-top: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.75rem; border-left: 4px solid; animation: slideIn 0.3s ease; }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @media (max-width: 768px) { .products-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/'"><i class="fas fa-store"></i><span>Campus<span class="highlight">Market</span></span></div>
+            <div class="nav-links">
+                <a href="/user/buy-products.html" class="nav-link"><i class="fas fa-shopping-cart"></i> Buy</a>
+                <a href="/user/sell-product.html" class="nav-link"><i class="fas fa-plus-circle"></i> Sell</a>
+                <a href="/user/my-listings.html" class="nav-link active"><i class="fas fa-list"></i> My Listings</a>
+                <a href="/user/chat.html" class="nav-link"><i class="fas fa-comments"></i> Messages</a>
+                <a href="/user/wishlist.html" class="nav-link"><i class="fas fa-heart"></i> Wishlist</a>
+                <div class="dropdown"><i class="fas fa-user-circle"></i><span id="userName">Account</span><i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu"><a href="/user/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a><a href="/user/my-reviews.html"><i class="fas fa-star"></i> My Reviews</a><a href="/user/report-scam.html"><i class="fas fa-flag"></i> Report</a><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header"><h1>My Listings</h1><p>Manage your products, track views and sales</p></div>
+        <div class="stats-tabs">
+            <div class="stat-tab active" data-status="all"><div class="number" id="totalCount">0</div><div>All Products</div></div>
+            <div class="stat-tab" data-status="active"><div class="number" id="activeCount">0</div><div>Active</div></div>
+            <div class="stat-tab" data-status="sold"><div class="number" id="soldCount">0</div><div>Sold</div></div>
+            <div class="stat-tab" data-status="pending"><div class="number" id="pendingCount">0</div><div>Pending</div></div>
+        </div>
+        <div class="products-grid" id="productsGrid"><div class="loader" style="text-align: center; padding: 2rem;"><i class="fas fa-spinner fa-spin"></i> Loading your listings...</div></div>
+    </div>
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://localhost:5000/api';
+        let currentUser = null, currentStatus = 'all', products = [];
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            if (!token) { window.location.href = '/login.html'; return; }
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/profile`, { headers: { 'Authorization': `Bearer ${token}` } });
+                if (response.ok) { currentUser = await response.json(); document.getElementById('userName').textContent = currentUser.username; loadProducts(); }
+                else { localStorage.removeItem('access_token'); window.location.href = '/login.html'; }
+            } catch (error) { window.location.href = '/login.html'; }
+        }
+        
+        async function loadProducts() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/my-products`, { headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } });
+                if (response.ok) { products = await response.json(); updateStats(); displayProducts(); }
+            } catch (error) { console.error('Error:', error); }
+        }
+        
+        function updateStats() {
+            const active = products.filter(p => p.product_status === 'active').length;
+            const sold = products.filter(p => p.product_status === 'sold').length;
+            const pending = products.filter(p => p.product_status === 'pending').length;
+            document.getElementById('totalCount').textContent = products.length;
+            document.getElementById('activeCount').textContent = active;
+            document.getElementById('soldCount').textContent = sold;
+            document.getElementById('pendingCount').textContent = pending;
+        }
+        
+        function displayProducts() {
+            const grid = document.getElementById('productsGrid');
+            let filtered = products;
+            if (currentStatus !== 'all') filtered = products.filter(p => p.product_status === currentStatus);
+            if (filtered.length === 0) { grid.innerHTML = '<p style="text-align: center; grid-column: 1/-1; padding: 3rem;">No products found. <a href="/user/sell-product.html">Sell something!</a></p>'; return; }
+            grid.innerHTML = filtered.map(product => `
+                <div class="product-card">
+                    <div class="product-image"><img src="${product.image || 'https://via.placeholder.com/400'}" alt="${product.title}"><div class="product-badge">${product.product_status || 'pending'}</div>
+                    <div class="product-actions"><button class="action-btn" onclick="deleteProduct(${product.id})"><i class="fas fa-trash"></i></button></div></div>
+                    <div class="product-info"><div class="product-title">${escapeHtml(product.title)}</div><div class="product-price">KSh ${parseFloat(product.price).toLocaleString()}</div>
+                    <div class="product-meta"><span><i class="fas fa-eye"></i> ${product.views || 0} views</span><span><i class="fas fa-heart"></i> ${product.favorites || 0} saves</span></div></div>
+                </div>
+            `).join('');
+        }
+        
+        async function deleteProduct(productId) { if (!confirm('Are you sure you want to delete this product?')) return;
+            try { const response = await fetch(`${API_BASE_URL}/products/${productId}`, { method: 'DELETE', headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` } });
+                if (response.ok) { showToast('Product deleted successfully', 'success'); loadProducts(); } }
+            catch (error) { showToast('Error deleting product', 'error'); }
+        }
+        
+        function showToast(message, type) { const container = document.getElementById('toastContainer'); const toast = document.createElement('div'); toast.className = `toast ${type}`; toast.innerHTML = `<i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i><span>${message}</span>`; container.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+        function escapeHtml(text) { if (!text) return ''; const div = document.createElement('div'); div.textContent = text; return div.innerHTML; }
+        
+        document.querySelectorAll('.stat-tab').forEach(tab => { tab.addEventListener('click', () => { document.querySelectorAll('.stat-tab').forEach(t => t.classList.remove('active')); tab.classList.add('active'); currentStatus = tab.dataset.status; displayProducts(); }); });
+        document.getElementById('logoutBtn').addEventListener('click', () => { localStorage.removeItem('access_token'); window.location.href = '/login.html'; });
+        checkAuth();
+    </script>
+</body>
+</html>

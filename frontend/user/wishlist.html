@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Wishlist - CampusMarket</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .navbar { background: white; box-shadow: 0 1px 3px rgba(0,0,0,0.1); padding: 1rem 2rem; }
+        .nav-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; }
+        .logo i { color: #6366f1; }
+        .logo .highlight { color: #6366f1; }
+        .nav-links { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; }
+        .nav-link { color: #4b5563; text-decoration: none; padding: 0.5rem 1rem; border-radius: 8px; transition: all 0.3s; }
+        .nav-link:hover, .nav-link.active { background: #6366f1; color: white; }
+        .dropdown { position: relative; cursor: pointer; display: flex; align-items: center; gap: 0.5rem; padding: 0.5rem 1rem; }
+        .dropdown-menu { position: absolute; top: 100%; right: 0; background: white; box-shadow: 0 10px 15px rgba(0,0,0,0.1); border-radius: 8px; min-width: 150px; display: none; z-index: 1000; }
+        .dropdown:hover .dropdown-menu { display: block; }
+        .dropdown-menu a { display: block; padding: 0.75rem 1rem; color: #4b5563; text-decoration: none; }
+        .dropdown-menu a:hover { background: #f3f4f6; }
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 2rem; }
+        .page-header { margin-bottom: 2rem; }
+        .page-header h1 { font-size: 1.8rem; color: #1f2937; }
+        .page-header p { color: #6b7280; margin-top: 0.25rem; }
+        .products-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.5rem; }
+        .product-card { background: white; border-radius: 12px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.1); cursor: pointer; transition: all 0.3s; }
+        .product-card:hover { transform: translateY(-5px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .product-image { height: 200px; background: #f3f4f6; position: relative; }
+        .product-image img { width: 100%; height: 100%; object-fit: cover; }
+        .product-actions { position: absolute; top: 1rem; right: 1rem; }
+        .action-btn { background: white; border: none; width: 32px; height: 32px; border-radius: 50%; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; }
+        .action-btn:hover { background: #ef4444; color: white; }
+        .product-info { padding: 1rem; }
+        .product-title { font-weight: 600; margin-bottom: 0.5rem; }
+        .product-price { font-size: 1.25rem; font-weight: 700; color: #6366f1; margin-bottom: 0.5rem; }
+        .product-meta { font-size: 0.8rem; color: #6b7280; margin-top: 0.5rem; }
+        .empty-state { text-align: center; padding: 3rem; background: white; border-radius: 12px; }
+        .empty-state i { font-size: 3rem; color: #d1d5db; margin-bottom: 1rem; }
+        .loader { text-align: center; padding: 2rem; color: #6b7280; }
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; }
+        .toast { background: white; padding: 1rem 1.5rem; border-radius: 12px; margin-top: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.75rem; border-left: 4px solid; animation: slideIn 0.3s ease; }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        @media (max-width: 768px) { .products-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/'"><i class="fas fa-store"></i><span>Campus<span class="highlight">Market</span></span></div>
+            <div class="nav-links">
+                <a href="/user/buy-products.html" class="nav-link"><i class="fas fa-shopping-cart"></i> Buy</a>
+                <a href="/user/sell-product.html" class="nav-link"><i class="fas fa-plus-circle"></i> Sell</a>
+                <a href="/user/my-listings.html" class="nav-link"><i class="fas fa-list"></i> My Listings</a>
+                <a href="/user/chat.html" class="nav-link"><i class="fas fa-comments"></i> Messages</a>
+                <a href="/user/wishlist.html" class="nav-link active"><i class="fas fa-heart"></i> Wishlist</a>
+                <div class="dropdown"><i class="fas fa-user-circle"></i><span id="userName">Account</span><i class="fas fa-chevron-down"></i>
+                    <div class="dropdown-menu"><a href="/user/dashboard.html"><i class="fas fa-tachometer-alt"></i> Dashboard</a><a href="/user/my-reviews.html"><i class="fas fa-star"></i> My Reviews</a><a href="/user/report-scam.html"><i class="fas fa-flag"></i> Report</a><a href="#" id="logoutBtn"><i class="fas fa-sign-out-alt"></i> Logout</a></div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-heart"></i> My Wishlist</h1>
+            <p>Products you've saved for later</p>
+        </div>
+        <div class="products-grid" id="wishlistGrid">
+            <div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading your wishlist...</div>
+        </div>
+    </div>
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        let currentUser = null;
+        
+        async function checkAuth() {
+            const token = localStorage.getItem('access_token');
+            if (!token) { 
+                window.location.href = '/login.html'; 
+                return; 
+            }
+            try {
+                const response = await fetch(`${API_BASE_URL}/users/profile`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                if (response.ok) {
+                    currentUser = await response.json();
+                    document.getElementById('userName').textContent = currentUser.username;
+                    loadWishlist();
+                } else {
+                    localStorage.removeItem('access_token');
+                    window.location.href = '/login.html';
+                }
+            } catch (error) { 
+                console.error('Auth error:', error);
+                window.location.href = '/login.html'; 
+            }
+        }
+        
+        async function loadWishlist() {
+            try {
+                const response = await fetch(`${API_BASE_URL}/products/wishlist`, {
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+                });
+                
+                if (response.ok) {
+                    const products = await response.json();
+                    displayWishlist(products);
+                } else {
+                    console.error('Failed to load wishlist:', response.status);
+                    document.getElementById('wishlistGrid').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Failed to load wishlist. Please try again.</p></div>';
+                }
+            } catch (error) {
+                console.error('Error loading wishlist:', error);
+                document.getElementById('wishlistGrid').innerHTML = '<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><p>Error loading wishlist. Make sure the server is running.</p></div>';
+            }
+        }
+        
+        function displayWishlist(products) {
+            const grid = document.getElementById('wishlistGrid');
+            
+            if (!products || products.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <i class="fas fa-heart-broken"></i>
+                        <h3>Your wishlist is empty</h3>
+                        <p>Start saving products you love by clicking the heart icon on any product!</p>
+                        <button class="btn-primary" onclick="window.location.href='/user/buy-products.html'" style="margin-top: 1rem;">
+                            Browse Products
+                        </button>
+                    </div>
+                `;
+                return;
+            }
+            
+            grid.innerHTML = products.map(product => `
+                <div class="product-card" onclick="viewProduct(${product.id})">
+                    <div class="product-image">
+                        <img src="${product.image || 'https://via.placeholder.com/400'}" alt="${product.title}">
+                        <div class="product-actions">
+                            <button class="action-btn" onclick="event.stopPropagation(); removeFromWishlist(${product.id})">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="product-info">
+                        <div class="product-title">${escapeHtml(product.title)}</div>
+                        <div class="product-price">KSh ${parseFloat(product.price).toLocaleString()}</div>
+                        <div class="product-meta">
+                            <span><i class="fas fa-calendar"></i> Added: ${new Date(product.added_date).toLocaleDateString()}</span>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        async function removeFromWishlist(productId) {
+            try {
+                const response = await fetch(`${API_BASE_URL}/products/${productId}/favorite`, {
+                    method: 'POST',
+                    headers: { 'Authorization': `Bearer ${localStorage.getItem('access_token')}` }
+                });
+                
+                if (response.ok) {
+                    showToast('Removed from wishlist', 'success');
+                    loadWishlist();
+                } else {
+                    showToast('Failed to remove from wishlist', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error removing from wishlist', 'error');
+            }
+        }
+        
+        function viewProduct(productId) {
+            window.location.href = `/user/product-detail.html?id=${productId}`;
+        }
+        
+        function showToast(message, type) {
+            let container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        document.getElementById('logoutBtn').addEventListener('click', () => {
+            localStorage.removeItem('access_token');
+            window.location.href = '/login.html';
+        });
+        
+        checkAuth();
+    </script>
+</body>
+</html>

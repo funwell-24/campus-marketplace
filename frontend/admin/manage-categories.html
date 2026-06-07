@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Categories - Admin Panel</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: #f3f4f6; }
+        .navbar { background: #1f2937; color: white; padding: 1rem 2rem; }
+        .nav-container { max-width: 1280px; margin: 0 auto; display: flex; justify-content: space-between; align-items: center; }
+        .logo { font-size: 1.5rem; font-weight: 800; display: flex; align-items: center; gap: 0.5rem; cursor: pointer; color: white; }
+        .logo i { color: #6366f1; }
+        .admin-badge { background: #ef4444; color: white; padding: 0.25rem 0.75rem; border-radius: 20px; font-size: 0.7rem; margin-left: 0.5rem; }
+        .container { max-width: 1280px; margin: 2rem auto; padding: 0 2rem; }
+        .page-header { margin-bottom: 2rem; }
+        .add-category { background: white; padding: 1.5rem; border-radius: 12px; margin-bottom: 2rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .form-row { display: flex; gap: 1rem; align-items: flex-end; flex-wrap: wrap; }
+        .form-group { flex: 1; }
+        .form-group label { display: block; margin-bottom: 0.5rem; font-weight: 500; color: #374151; }
+        .form-group input, .form-group select { width: 100%; padding: 0.75rem; border: 1px solid #e5e7eb; border-radius: 8px; font-size: 1rem; }
+        .btn-primary { background: #6366f1; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; cursor: pointer; font-weight: 600; }
+        .btn-secondary { background: #10b981; color: white; border: none; padding: 0.5rem 1rem; border-radius: 6px; cursor: pointer; font-weight: 500; margin-top: 0.5rem; }
+        .btn-danger { background: #ef4444; color: white; border: none; padding: 0.25rem 0.5rem; border-radius: 6px; cursor: pointer; font-size: 0.75rem; }
+        .categories-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(350px, 1fr)); gap: 1.5rem; }
+        .category-card { background: white; border-radius: 12px; padding: 1.5rem; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+        .category-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid #e5e7eb; }
+        .category-name { font-size: 1.2rem; font-weight: 600; display: flex; align-items: center; gap: 0.5rem; }
+        .category-actions { display: flex; gap: 0.5rem; }
+        .edit-btn, .delete-btn { background: none; border: none; cursor: pointer; padding: 0.25rem; font-size: 1rem; }
+        .edit-btn { color: #f59e0b; }
+        .delete-btn { color: #ef4444; }
+        .subcategories { margin-top: 1rem; }
+        .subcategory-item { display: flex; justify-content: space-between; align-items: center; padding: 0.5rem; background: #f9fafb; border-radius: 8px; margin-bottom: 0.5rem; }
+        .subcategory-name { display: flex; align-items: center; gap: 0.5rem; }
+        .add-subcategory { margin-top: 1rem; }
+        .loader { text-align: center; padding: 2rem; color: #6b7280; }
+        .toast-container { position: fixed; bottom: 2rem; right: 2rem; z-index: 2000; }
+        .toast { background: white; padding: 1rem 1.5rem; border-radius: 12px; margin-top: 0.5rem; box-shadow: 0 4px 6px rgba(0,0,0,0.1); display: flex; align-items: center; gap: 0.75rem; border-left: 4px solid; animation: slideIn 0.3s ease; }
+        .toast.success { border-left-color: #10b981; }
+        .toast.error { border-left-color: #ef4444; }
+        @keyframes slideIn { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+        @keyframes slideOut { from { transform: translateX(0); opacity: 1; } to { transform: translateX(100%); opacity: 0; } }
+        @media (max-width: 768px) { .form-row { flex-direction: column; } .categories-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="logo" onclick="window.location.href='/index.html'">
+                <i class="fas fa-store"></i><span>Campus<span class="highlight">Market</span></span><span class="admin-badge">Admin</span>
+            </div>
+            <div><a href="/admin/dashboard.html" style="color: #6366f1;">← Back to Dashboard</a></div>
+        </div>
+    </nav>
+
+    <div class="container">
+        <div class="page-header">
+            <h1><i class="fas fa-tags"></i> Manage Categories</h1>
+            <p>Add, edit, or remove product categories and subcategories</p>
+        </div>
+        
+        <div class="add-category">
+            <h3 style="margin-bottom: 1rem;">Add New Category</h3>
+            <div class="form-row">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" id="newCategoryName" placeholder="e.g., Electronics">
+                </div>
+                <div class="form-group">
+                    <label>Icon (FontAwesome class)</label>
+                    <input type="text" id="newCategoryIcon" placeholder="fa-laptop" value="fa-tag">
+                </div>
+                <button class="btn-primary" onclick="addCategory()">+ Add Category</button>
+            </div>
+        </div>
+        
+        <div class="categories-grid" id="categoriesGrid">
+            <div class="loader"><i class="fas fa-spinner fa-spin"></i> Loading categories...</div>
+        </div>
+    </div>
+    <div id="toastContainer"></div>
+
+    <script>
+        const API_BASE_URL = 'http://127.0.0.1:5000/api';
+        
+        async function loadCategories() {
+            try {
+                const token = localStorage.getItem('access_token');
+                if (!token) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                const response = await fetch(`${API_BASE_URL}/admin/categories`, {
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.status === 403) {
+                    window.location.href = '/login.html';
+                    return;
+                }
+                
+                if (response.ok) {
+                    const categories = await response.json();
+                    displayCategories(categories);
+                } else {
+                    document.getElementById('categoriesGrid').innerHTML = '<div class="loader" style="color: red;">Failed to load categories</div>';
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                document.getElementById('categoriesGrid').innerHTML = '<div class="loader" style="color: red;">Error loading categories. Make sure the server is running.</div>';
+            }
+        }
+        
+        function displayCategories(categories) {
+            const grid = document.getElementById('categoriesGrid');
+            
+            if (!categories || categories.length === 0) {
+                grid.innerHTML = '<div class="loader">No categories found. Add your first category above!</div>';
+                return;
+            }
+            
+            grid.innerHTML = categories.map(cat => `
+                <div class="category-card" data-category-id="${cat.id}">
+                    <div class="category-header">
+                        <div class="category-name">
+                            <i class="fas ${cat.icon || 'fa-tag'}"></i>
+                            <span>${escapeHtml(cat.name)}</span>
+                        </div>
+                        <div class="category-actions">
+                            <button class="edit-btn" onclick="editCategory(${cat.id}, '${escapeHtml(cat.name)}', '${cat.icon || 'fa-tag'}')" title="Edit">
+                                <i class="fas fa-edit"></i>
+                            </button>
+                            <button class="delete-btn" onclick="deleteCategory(${cat.id})" title="Delete">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="subcategories">
+                        <strong>Subcategories:</strong>
+                        ${cat.subcategories && cat.subcategories.length > 0 ? 
+                            cat.subcategories.map(sub => `
+                                <div class="subcategory-item">
+                                    <div class="subcategory-name">
+                                        <i class="fas ${sub.icon || 'fa-circle'}"></i>
+                                        <span>${escapeHtml(sub.name)}</span>
+                                    </div>
+                                    <button class="delete-btn" onclick="deleteSubcategory(${sub.id}, ${cat.id})" title="Delete">
+                                        <i class="fas fa-trash"></i>
+                                    </button>
+                                </div>
+                            `).join('') : 
+                            '<div style="color: #6b7280; padding: 0.5rem;">No subcategories</div>'
+                        }
+                    </div>
+                    <div class="add-subcategory">
+                        <input type="text" id="subName_${cat.id}" placeholder="New subcategory name" style="width: calc(100% - 80px); padding: 0.5rem; border: 1px solid #e5e7eb; border-radius: 6px;">
+                        <button class="btn-secondary" onclick="addSubcategory(${cat.id})">+ Add</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        async function addCategory() {
+            const name = document.getElementById('newCategoryName').value.trim();
+            const icon = document.getElementById('newCategoryIcon').value.trim();
+            
+            if (!name) {
+                showToast('Please enter a category name', 'error');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/admin/categories`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name, icon: icon || 'fa-tag' })
+                });
+                
+                if (response.ok) {
+                    showToast('Category added successfully', 'success');
+                    document.getElementById('newCategoryName').value = '';
+                    loadCategories();
+                } else {
+                    showToast('Failed to add category', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error adding category', 'error');
+            }
+        }
+        
+        async function editCategory(categoryId, currentName, currentIcon) {
+            const newName = prompt('Enter new category name:', currentName);
+            if (!newName || newName === currentName) return;
+            
+            const newIcon = prompt('Enter icon class (e.g., fa-laptop):', currentIcon);
+            
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/admin/categories/${categoryId}`, {
+                    method: 'PUT',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ name: newName, icon: newIcon })
+                });
+                
+                if (response.ok) {
+                    showToast('Category updated successfully', 'success');
+                    loadCategories();
+                } else {
+                    showToast('Failed to update category', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error updating category', 'error');
+            }
+        }
+        
+        async function deleteCategory(categoryId) {
+            if (!confirm('Delete this category? All subcategories will also be deleted.')) return;
+            
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/admin/categories/${categoryId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    showToast('Category deleted successfully', 'success');
+                    loadCategories();
+                } else {
+                    showToast('Failed to delete category', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error deleting category', 'error');
+            }
+        }
+        
+        async function addSubcategory(parentId) {
+            const input = document.getElementById(`subName_${parentId}`);
+            const name = input.value.trim();
+            
+            if (!name) {
+                showToast('Please enter a subcategory name', 'error');
+                return;
+            }
+            
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/admin/subcategories`, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Authorization': `Bearer ${token}`
+                    },
+                    body: JSON.stringify({ parent_id: parentId, name, icon: 'fa-circle' })
+                });
+                
+                if (response.ok) {
+                    showToast('Subcategory added successfully', 'success');
+                    input.value = '';
+                    loadCategories();
+                } else {
+                    showToast('Failed to add subcategory', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error adding subcategory', 'error');
+            }
+        }
+        
+        async function deleteSubcategory(subcategoryId, parentId) {
+            if (!confirm('Delete this subcategory?')) return;
+            
+            try {
+                const token = localStorage.getItem('access_token');
+                const response = await fetch(`${API_BASE_URL}/admin/subcategories/${subcategoryId}`, {
+                    method: 'DELETE',
+                    headers: { 'Authorization': `Bearer ${token}` }
+                });
+                
+                if (response.ok) {
+                    showToast('Subcategory deleted successfully', 'success');
+                    loadCategories();
+                } else {
+                    showToast('Failed to delete subcategory', 'error');
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                showToast('Error deleting subcategory', 'error');
+            }
+        }
+        
+        function showToast(message, type) {
+            let container = document.getElementById('toastContainer');
+            const toast = document.createElement('div');
+            toast.className = `toast ${type}`;
+            const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+            toast.innerHTML = `<i class="fas ${icon}"></i><span>${message}</span>`;
+            container.appendChild(toast);
+            setTimeout(() => {
+                toast.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 3000);
+        }
+        
+        function escapeHtml(text) {
+            if (!text) return '';
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+        
+        // Load categories on page load
+        loadCategories();
+    </script>
+</body>
+</html>
